@@ -4,7 +4,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+import org.apache.logging.slf4j.SLF4JLogger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 
 import com.dyno.cleanup.CleanupStatus;
 import com.dyno.cleanup.StorageCleanup;
@@ -14,6 +18,7 @@ import com.dyno.service.StorageCleanupService;
 import com.dyno.service.StorageQuotaService;
 import com.dyno.service.StorageService;
 
+@Service
 public class CleanupServiceImpl implements StorageCleanupService {
 	
 	
@@ -22,7 +27,7 @@ public class CleanupServiceImpl implements StorageCleanupService {
 	private final StorageAccountRepo storageRepo;
 	private final StorageQuotaService quotaService;
 	
-	
+	private static final Logger log = LoggerFactory.getLogger(StorageCleanupService.class);
 	
 	public CleanupServiceImpl(StorageCleanupRepo cleanupRepo, StorageService storageService, StorageAccountRepo storageRepo, StorageQuotaService quotaService) {
 		super();
@@ -39,7 +44,7 @@ public class CleanupServiceImpl implements StorageCleanupService {
 	@Scheduled(fixedDelay=60_000)
 	public void cleanupTask() {
 		// TODO Auto-generated method stub
-		
+		log.info("Storage Cleanup started");
 		List<StorageCleanup> tasks =
 				cleanupRepo.findTop100ByStatusAndNextRetryAtLessThanEqualOrderByCreatedAtAsc(
 						CleanupStatus.PENDING, Instant.now());
@@ -55,17 +60,18 @@ public class CleanupServiceImpl implements StorageCleanupService {
 				
 				task.setStatus(CleanupStatus.COMPLETED);
 			}catch (Exception e) {
-				
+				log.info("Storage Cleanup got into an exception");
 				int attempt = task.getAttempt()+1;
 				
 				task.setAttempt(attempt);
 				task.setNextRetryAt(calculateNextRetry(attempt));
-			
+				
 			}
 			cleanupRepo.save(task);
-			
-			
+		
 		}
+		log.info("Storage Cleanup finished");
+		
 		
 	}
 	

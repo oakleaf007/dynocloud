@@ -70,6 +70,7 @@ body {
     font-size: 18px;
     font-weight: 600;
     line-height: 1.25;
+    
 }
 
 .hero h3 span {
@@ -135,6 +136,7 @@ body {
 .drop-zone h3 {
     font-size: 14px;
     font-weight: 600;
+    color:#111;
 }
 
 .drop-zone p {

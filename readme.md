@@ -50,6 +50,15 @@ Spring Boot REST API
   |
   +---- Spring Security / JWT
   |
+  +---- File Input
+  |
+  +-------------Envelope Encryption
+                      |
+                      v
+           |------------------------|
+           v                        v
+File encrypted with DEK	   DEK encrypted by OpenBao
+  |
   +---- PostgreSQL (Metadata)
   |
   +---- Object Storage
