@@ -26,7 +26,45 @@ It provides secure user authentication, file management, object storage integrat
 
 ## Note
 
-Streaming isn't seekable yet.
+- Streaming isn't seekable yet.
+- Check the application.properties(included in resources folder) for required env variables.
+- Separate property file needed for dev and prod environment & variable names/ configuration details are given below:
+
+### Required Configuration
+
+```properties
+# Database Configuration
+spring.datasource.url=${POSTGRE_URL}
+spring.datasource.username=${POSTGRE_USERNAME}
+spring.datasource.password=${POSTGRE_PASSWORD}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# JPA Configuration
+spring.jpa.hibernate.ddl-auto=update
+
+# JWT Configuration
+app.security.private-key-path=${JWT_PRIVATE_KEY_PATH}
+app.security.public-key-path=${JWT_PUBLIC_KEY_PATH}
+
+jwt.issuer=dyno
+jwt.access-token-expiration=7200
+
+# Dead Drop Configuration
+spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true
+
+dynocloud.dead-drop.storage.provider=${STORAGE_PROVIDER:garage}
+dynocloud.dead-drop.storage.bucket=${D_DROP_BUCKET}
+dynocloud.dead-drop.storage.endpoint=${D_DROP_ENDPOINT:http://localhost:3900}
+dynocloud.dead-drop.storage.region=${D_DROP_REGION:us-east-1}
+dynocloud.dead-drop.storage.access-key=${D_DROP_ACCESS_KEY}
+dynocloud.dead-drop.storage.secret-key=${D_DROP_SECRET_KEY}
+
+# Dead Drop Cleanup Interval (milliseconds)
+dynocloud.dead-drop.cleanup-delay=60000
+
+# Dead Drop Public URL
+dynocloud.dead-drop.public-base-url=http://localhost:8080/dead-drops
+```
 
 ## Tech Stack
 

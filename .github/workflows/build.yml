@@ -1,17 +1,27 @@
 
-name: DynoCloud - Build JAR
+name: Build and Publish DynoCloud
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'src/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/build.yml'
 
-  pull_request:
-    branches:
-      - main
+permissions:
+  contents: read
+  packages: write
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
 
     steps:
@@ -28,11 +38,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Spring Boot JAR
-        run: chmod +x gradlew && ./gradlew clean bootJar
+        run: |
+          chmod +x gradlew
+          ./gradlew clean bootJar
 
-      - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
+          JAR=$(find build/libs -maxdepth 1 \
+            -name '*.jar' ! -name '*-plain.jar' | head -n 1)
+
+          test -n "$JAR"
+          cp "$JAR" build/libs/app.jar
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          name: dynocloud-jar
-          path: build/libs/*.jar
-          if-no-files-found: error
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/oakleaf007/dynocloud:latest
