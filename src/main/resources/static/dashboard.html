@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DynoCloud - Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eeeeee;
+            color: #222;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 15px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #183a63;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #ccc;
+        }
+
+        h1, h2 {
+            color: #183a63;
+        }
+
+        .section {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        a {
+            color: #183a63;
+        }
+
+        button {
+            padding: 8px 16px;
+            background: #183a63;
+            color: white;
+            border: 1px solid #102945;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DynoCloud</div>
+
+    <form action="/web/logout" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+</header>
+
+<main>
+
+    <h1>Dashboard</h1>
+
+    <p>Welcome to your DynoCloud account.</p>
+
+    <div class="section">
+        <h2>My Files</h2>
+        <p>Upload, manage and access your stored files.</p>
+        <a href="/files.html">Open Files</a>
+    </div>
+
+    <div class="section">
+        <h2>Dead Drop</h2>
+        <p>Share files using Dead Drop (no login needed).</p>
+        <a href="/dead-drop">Open Dead Drop</a>
+    </div>
+
+    <div class="section">
+        <h2>Account Settings</h2>
+        <p>Manage your account and security settings.</p>
+    </div>
+
+</main>
+
+<footer style="text-align:center; padding:20px; color:#777;">
+    &copy; 2026 DynoCloud.
+</footer>
+
+</body>
+</html>

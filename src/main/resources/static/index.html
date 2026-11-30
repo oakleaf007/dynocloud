@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DynoCloud - Personal Cloud Storage</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eeeeee;
+            color: #222;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 15px 8%;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #183a63;
+        }
+
+        nav a {
+            color: #183a63;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 400px;
+            margin: 65px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #183a63;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 6px;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #aaa;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 22px;
+            background: #183a63;
+            color: white;
+            border: 1px solid #102945;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #31577f;
+        }
+
+        .signup {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .signup a {
+            color: #183a63;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <div class="logo">DynoCloud</div>
+        <a href="/signup.html">Create Account</a>
+    </nav>
+</header>
+
+<main>
+    <h1>Welcome to DynoCloud</h1>
+
+   
+    
+    
+<section style="
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border: 1px solid #ccc;
+">
+<!--  <h2 style="color: #183a63;">About DynoCloud</h2>  -->
+  
+
+    <p>
+        DynoCloud is a personal cloud storage platform designed
+        to help users securely store, manage and access their files.
+    </p>
+
+    <p>
+        Built with Java and Spring Boot, DynoCloud provides
+        secure authentication, encrypted file storage and
+        private file streaming.
+    </p>
+
+ 
+</section>
+    
+
+   <form action="/web/login" method="POST">
+
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter your username"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="signup">
+        Don't have an account?
+        <a href="/signup.html">Sign Up</a>
+    </div>
+    
+    
+<section style="
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border: 1px solid #ccc;
+">
+    <h2 style="color: #183a63;">We have Dead Drop too</h2>
+
+   
+
+    <p>
+        Share files through a generated URL without requiring
+        the recipient to have a DynoCloud account. File lasts for 24hr only.
+    </p>
+
+
+
+    <a href="/dead-drop" style="
+        display: inline-block;
+        padding: 10px 20px;
+        background: #183a63;
+        color: white;
+        text-decoration: none;
+        border: 1px solid #102945;
+    ">
+        Explore Dead Drop
+    </a>
+</section>
+    
+</main>
+
+<footer>
+    &copy; 2026 DynoCloud.
+</footer>
+
+</body>
+</html>

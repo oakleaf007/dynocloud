@@ -21,10 +21,12 @@ body {
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #ddd;
+    color: #fff;
 }
 
 .brand {
-   
+	padding:10px;
+   color: #39834a;
     text-decoration: none;
     font-size: 17px;
     font-weight: bold;

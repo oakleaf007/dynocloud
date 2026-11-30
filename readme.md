@@ -28,7 +28,7 @@ It provides secure user authentication, file management, object storage integrat
 
 - Streaming isn't seekable yet.
 - Check the application.properties(included in resources folder) for required env variables.
-- Separate property file needed for dev and prod environment & variable names/ configuration details are given below:
+- Separate property file needed for dev and prod environment which is now included in the repo as application-prod.properties:
 
 ### Required Configuration
 

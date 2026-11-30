@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - DynoCloud</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eeeeee;
+            color: #222;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 15px 8%;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #183a63;
+        }
+
+        nav a {
+            color: #183a63;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #183a63;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 6px;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #aaa;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 22px;
+            background: #183a63;
+            color: white;
+            border: 1px solid #102945;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #31577f;
+        }
+
+        .login {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .login a {
+            color: #183a63;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <div class="logo">DynoCloud</div>
+        <a href="/">Home</a>
+    </nav>
+</header>
+
+<main>
+
+    <h1>Create Account</h1>
+
+  
+
+    <form action="/web/register" method="POST">
+
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Choose a username"
+            required
+        >
+
+      
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            required
+        >
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <div class="login">
+        Already have an account?
+        <a href="/">Login</a>
+    </div>
+
+</main>
+
+<footer>
+    &copy; 2026 DynoCloud.
+</footer>
+
+</body>
+</html>

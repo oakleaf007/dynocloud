@@ -6,6 +6,7 @@ build/
 !**/src/test/**/build/
 src/main/resources/*-local.properties
 src/main/resources/keys/*
+DynoCloudApplication.launch
 ### STS ###
 .apt_generated
 .classpath
