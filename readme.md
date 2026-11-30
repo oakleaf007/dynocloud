@@ -30,27 +30,22 @@ It provides secure user authentication, file management, object storage integrat
 - Check the application.properties(included in resources folder) for required env variables.
 - Separate property file needed for dev and prod environment which is now included in the repo as application-prod.properties:
 
-### Required Configuration
+### Required Env Configuration
 
 ```properties
 # Database Configuration
 spring.datasource.url=${POSTGRE_URL}
 spring.datasource.username=${POSTGRE_USERNAME}
 spring.datasource.password=${POSTGRE_PASSWORD}
-spring.datasource.driver-class-name=org.postgresql.Driver
 
-# JPA Configuration
-spring.jpa.hibernate.ddl-auto=update
+
 
 # JWT Configuration
 app.security.private-key-path=${JWT_PRIVATE_KEY_PATH}
 app.security.public-key-path=${JWT_PUBLIC_KEY_PATH}
 
-jwt.issuer=dyno
-jwt.access-token-expiration=7200
 
-# Dead Drop Configuration
-spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true
+
 
 dynocloud.dead-drop.storage.provider=${STORAGE_PROVIDER:garage}
 dynocloud.dead-drop.storage.bucket=${D_DROP_BUCKET}
@@ -59,11 +54,28 @@ dynocloud.dead-drop.storage.region=${D_DROP_REGION:us-east-1}
 dynocloud.dead-drop.storage.access-key=${D_DROP_ACCESS_KEY}
 dynocloud.dead-drop.storage.secret-key=${D_DROP_SECRET_KEY}
 
-# Dead Drop Cleanup Interval (milliseconds)
-dynocloud.dead-drop.cleanup-delay=60000
+
 
 # Dead Drop Public URL
 dynocloud.dead-drop.public-base-url=http://localhost:8080/dead-drops
+
+# For admin creation
+dynocloud.admin.key=${ADMIN_KEY}
+
+# OpenBao configuration
+dynocloud.kms.openbao.address=${OPENBAO_ADDR:http://localhost:8200}
+dynocloud.kms.openbao.role-id=${OPENBAO_ROLE_ID}
+dynocloud.kms.openbao.secret-id=${OPENBAO_SECRET_ID}
+
+# Garage & AWS config
+garage.endpoint=${GARAGE_ENDPOINT}
+garage.region=${GARAGE_REGION}
+garage.access-key=${GARAGE_ACCESS_KEY}
+garage.secret-key=${GARAGE_SECRET_KEY}
+garage.bucket=${BUCKET}
+storage.provider=${S3PROVIDER}
+aws.s3.region=${AWS_REGION}
+dynocloud.encryption.kek=${KEK}
 ```
 
 ## Tech Stack
