@@ -70,7 +70,7 @@ public class SecurityConfig {
 			.cors(cors->cors.configurationSource(corsConfigurationSource))
 			.csrf(csrf-> csrf.disable())
 			.authorizeHttpRequests(auth-> auth
-					.requestMatchers("/**","/index.html","/web/**", "/api/v1", "/api/v1/auth/**","/api/v1/admin/auth/**", "/api/v1/files/**", "/dead-drops/**","/dead-drop", "/dead-drop/**").permitAll()
+					.requestMatchers("/","/index.html","/web/**", "/api/v1", "/api/v1/auth/**","/api/v1/admin/auth/**", "/api/v1/files/**", "/dead-drops/**","/dead-drop", "/dead-drop/**").permitAll()
 					.requestMatchers("/api/v1/admin/storage/**")
 					.hasRole("ADMIN")
 					.anyRequest().authenticated()
@@ -112,5 +112,40 @@ public class SecurityConfig {
 		
 		return http.build();
 	}
+
+	
+
+@Bean
+@Order(2)
+public SecurityFilterChain webSecurityFilterChain(
+        HttpSecurity http,
+        SecurityContextRepository securityContextRepository,
+        @Qualifier("corsConfigSource")
+        CorsConfigurationSource corsConfigurationSource
+) throws Exception {
+
+    http
+        .securityMatcher(
+            "/dashboard",
+            "/files",
+            "/web/files/**",
+            "/web/logout"
+        )
+        .cors(cors ->
+            cors.configurationSource(corsConfigurationSource)
+        )
+        .csrf(csrf -> {})
+        .securityContext(context ->
+            context.securityContextRepository(securityContextRepository)
+        )
+        .sessionManagement(session ->
+            session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+        )
+        .authorizeHttpRequests(auth ->
+            auth.anyRequest().authenticated()
+        );
+
+    return http.build();
+}
 
 }

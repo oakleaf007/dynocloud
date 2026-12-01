@@ -1,5 +1,5 @@
 
-package com.dyno.controller;
+package com.dyno.controller.webController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

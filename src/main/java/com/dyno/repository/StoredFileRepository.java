@@ -23,4 +23,8 @@ public interface StoredFileRepository extends JpaRepository<File, UUID>{
 	
 	Optional<File> findByIdAndOwner(UUID id, User owner);
 	
+	long countByOwnerIdAndStatus(
+	        UUID ownerId,
+	        FileStatus status
+	);
 }

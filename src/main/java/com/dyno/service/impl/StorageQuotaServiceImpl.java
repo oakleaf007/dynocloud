@@ -71,15 +71,27 @@ public class StorageQuotaServiceImpl implements StorageQuotaService{
 
 
 	@Override
+	@Transactional
 	public void releaseQuota(UUID userId, long fileSize) {
 		Storage storage = storageRepo.findByUserId(userId)
 				.orElseThrow(()->
 					new RuntimeException("Storage account not found")
 						);
+		 long reserved = storage.getReserveByte();
+		 System.out.println(reserved);
+		 
+		   if (fileSize <= 0) {
+		        throw new IllegalArgumentException("Invalid file size");
+		    }
+
+		    if (reserved < fileSize) {
+		        throw new IllegalStateException(
+		                "Cannot release more quota than reserved. Reserved: "
+		                + reserved + ", requested: " + fileSize
+		        );
+		    }
 		storage.setReserveByte(
-				storage.getReserveByte()
-				
-							-fileSize
+				reserved-fileSize
 							);
 	
 	}

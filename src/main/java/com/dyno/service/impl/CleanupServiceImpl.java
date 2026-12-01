@@ -56,6 +56,8 @@ public class CleanupServiceImpl implements StorageCleanupService {
 				if(task.isQuotaFinalized()) {
 					quotaService.releaseUsedQuota(task.getUserId(), task.getFileSize());
 					
+				}else {
+				    quotaService.releaseQuota(task.getUserId(), task.getFileSize());
 				}
 				
 				task.setStatus(CleanupStatus.COMPLETED);

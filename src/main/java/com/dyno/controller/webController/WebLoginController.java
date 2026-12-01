@@ -1,4 +1,4 @@
-package com.dyno.controller;
+package com.dyno.controller.webController;
 
 import com.dyno.dto.LoginReq;
 
@@ -75,7 +75,7 @@ public class WebLoginController {
 
             return ResponseEntity
                     .status(HttpStatus.FOUND)
-                    .header(HttpHeaders.LOCATION, "/dashboard.html")
+                    .header(HttpHeaders.LOCATION, "/dashboard")
                     .build();
 
         }          catch (AuthenticationException ex) {

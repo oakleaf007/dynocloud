@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.dyno.cleanup.CleanupStatus;
@@ -25,7 +26,6 @@ import com.dyno.entity.File;
 import com.dyno.entity.FileStatus;
 import com.dyno.entity.User;
 import com.dyno.execption.FileEncryptionException;
-import com.dyno.execption.InvalidCredentialException;
 import com.dyno.execption.ResourceNotFoundException;
 import com.dyno.repository.StoredFileRepository;
 import com.dyno.repository.UserRepository;
@@ -63,6 +63,7 @@ public class FileServiceImpl implements FileService{
 
 
 	@Override
+	@Transactional
 	public File upload(MultipartFile file, User user) throws IOException {
 	
 		if(file.isEmpty()) {
@@ -144,7 +145,7 @@ public class FileServiceImpl implements FileService{
 			        		 storageService.delete(objectKey);
 			        	}
 			           
-			            if(!storageFinalized) {
+			            if(storageFinalized) {
 			            	 storageQuotaService.releaseUsedQuota(user.getId(), file.getSize());
 			            }else {
 			                storageQuotaService.releaseQuota(
@@ -154,11 +155,13 @@ public class FileServiceImpl implements FileService{
 			           
 			            
 			        } catch (Exception cleanupEx) {
+			        	 cleanupEx.printStackTrace();
 			            StorageCleanup task = new StorageCleanup();
 
 			            task.setObjectKey(objectKey);
 			            task.setStatus(CleanupStatus.PENDING);
-			            task.setQuotaFinalized(true);
+			            task.setQuotaFinalized(storageFinalized);
+			           
 			            task.setUserId(user.getId());
 			            task.setFileSize(file.getSize());
 			            task.setAttempt(1);
@@ -409,6 +412,19 @@ public void streamDownload(
     }
 }
 
+@Override
+public long countUserFiles(String username) {
+
+    User user = userRepository.findByUsername(username)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found")
+            );
+
+    return fileRepository.countByOwnerIdAndStatus(
+            user.getId(),
+            FileStatus.AVAILABLE
+    );
+}
 
 
 	

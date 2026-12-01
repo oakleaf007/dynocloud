@@ -97,17 +97,7 @@ public class FileController {
 				);
 		
 	}
-//	@GetMapping("/{fileId}/download-temp")
-//	public ResponseEntity<DownloadResponse> downloadTemp(@PathVariable("fileId") UUID fileId,
-//			Authentication authentication){
-//		String username = authentication.getName();
-//		
-//		String url = fileService.generateDownloadUrl(username, fileId);
-//		
-//		return ResponseEntity.ok(
-//				new DownloadResponse(url));
-//		
-//	}
+
 	
 	@GetMapping("/{fileId}/download")
 	public ResponseEntity<Resource> download( @PathVariable("fileId") UUID fileId,Authentication auth ) throws IOException{

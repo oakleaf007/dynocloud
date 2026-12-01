@@ -23,12 +23,13 @@ It provides secure user authentication, file management, object storage integrat
 - Temp file upload/ dead-drop feature added(upload & download only).
 - Dead drop cleanup added.
 - Dead drop SSR HTML added.
+- Dynocloud SSR HTML added.
 
 ## Note
 
 - Streaming isn't seekable yet.
 - Check the application.properties(included in resources folder) for required env variables.
-- Separate property file needed for dev and prod environment which is now included in the repo as application-prod.properties:
+- All property files included , you need to configure env variables only.
 
 ### Required Env Configuration
 

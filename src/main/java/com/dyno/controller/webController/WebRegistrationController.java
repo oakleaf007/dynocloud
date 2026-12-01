@@ -1,4 +1,4 @@
-package com.dyno.controller;
+package com.dyno.controller.webController;
 
 import com.dyno.dto.RegisterReq;
 import com.dyno.dto.RegisterRes;

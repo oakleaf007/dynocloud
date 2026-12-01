@@ -35,5 +35,5 @@ public interface FileService {
 
 	void streamDownload(FileDownloadInfo info, OutputStream output)
 	        throws IOException;
-	
+	long countUserFiles(String username);
 }
