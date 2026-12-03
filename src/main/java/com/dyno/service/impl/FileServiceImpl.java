@@ -206,28 +206,7 @@ public class FileServiceImpl implements FileService{
 	}
 
 
-//	@Override
-//	public String generateDownloadUrl(String username, UUID fileId) {
-//		// TODO Auto-generated method stub
-//		
-//		User user = userRepository.findByUsername(username)
-//					.orElseThrow(()->
-//						new ResourceNotFoundException("User not found")
-//							);
-//		
-//		File file = fileRepository.findById(fileId)
-//					.orElseThrow(()->
-//						new ResourceNotFoundException("File not found")
-//							);
-//		
-//		if(!file.getOwner().getId().equals(user.getId())) {
-//			throw new ResourceNotFoundException("File not found");
-//			
-//		}
-//		
-//		return storageService.generateDownloadUrl(file.getObjectKey(), file.getContentType());
-//				
-//	}
+
 
 
 	@Override
@@ -289,7 +268,7 @@ public class FileServiceImpl implements FileService{
 	}
 
 
-//not required or using but works
+//used for native browser view
 @Override
 public DecryptedFile download(UUID fileId, User user) throws IOException {
 
@@ -352,7 +331,7 @@ public DecryptedFile download(UUID fileId, User user) throws IOException {
     }
 }
 
-
+// for getting file info before streaming/downloading
 @Override
 public FileDownloadInfo prepareStreamingDownload(UUID fileId, User user) {
 

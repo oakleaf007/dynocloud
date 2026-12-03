@@ -1,4 +1,4 @@
-package com.dyno.service.impl;
+package com.dyno.cleanup;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -10,9 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.dyno.cleanup.CleanupStatus;
-import com.dyno.cleanup.StorageCleanup;
-import com.dyno.cleanup.StorageCleanupRepo;
 import com.dyno.repository.StorageAccountRepo;
 import com.dyno.service.StorageCleanupService;
 import com.dyno.service.StorageQuotaService;
@@ -41,7 +38,7 @@ public class CleanupServiceImpl implements StorageCleanupService {
 
 
 	@Override
-	@Scheduled(fixedDelay=60_000)
+	@Scheduled(fixedDelay=60000)
 	public void cleanupTask() {
 		// TODO Auto-generated method stub
 		log.info("Storage Cleanup started");

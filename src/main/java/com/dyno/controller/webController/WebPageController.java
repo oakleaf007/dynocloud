@@ -52,12 +52,16 @@ public class WebPageController {
     	)
     	@ResponseBody
     	public ResponseEntity<String> dashboard(
-    	        Authentication authentication) {
+    	        Authentication authentication,
+    	        HttpServletRequest request) {
 
     	    String username = authentication.getName();
 
     	    long fileCount = fileService.countUserFiles(username);
-
+    	    
+    	    String csrf= csrfField(request);
+    	    
+    	    
     	    String html = """
     	            <!DOCTYPE html>
     	            <html lang="en">
@@ -89,6 +93,7 @@ public class WebPageController {
     	                    <div class="logo">DynoCloud</div>
 
     	                    <form action="/web/logout" method="post">
+    	                    %s
     	                        <button type="submit">Logout</button>
     	                    </form>
     	                </header>
@@ -118,6 +123,7 @@ public class WebPageController {
     	            </html>
     	            """.formatted(
     	                CSS,
+    	                csrf,
     	                escape(username),
     	                fileCount
     	            );
@@ -127,7 +133,29 @@ public class WebPageController {
    
 
 
+    private String csrfField(HttpServletRequest request) {
 
+        CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
+
+        if (token == null) {
+            token = (CsrfToken) request.getAttribute(
+                    CsrfToken.class.getName()
+            );
+        }
+
+        if (token == null) {
+            throw new IllegalStateException(
+                    "CSRF token missing. URI: " + request.getRequestURI()
+            );
+        }
+
+        return """
+                <input type="hidden" name="%s" value="%s">
+                """.formatted(
+                    escape(token.getParameterName()),
+                    escape(token.getToken())
+                );
+    }
 
     private static final String CSS = """
             <style>

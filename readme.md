@@ -30,6 +30,7 @@ It provides secure user authentication, file management, object storage integrat
 - Streaming isn't seekable yet.
 - Check the application.properties(included in resources folder) for required env variables.
 - All property files included , you need to configure env variables only.
+- Currently native browser view by streaming the deccrypted file.
 
 ### Required Env Configuration
 

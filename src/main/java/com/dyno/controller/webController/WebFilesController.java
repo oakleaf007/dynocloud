@@ -2,6 +2,7 @@
 package com.dyno.controller.webController;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -86,6 +87,10 @@ public ResponseEntity<String> files(
             	        <td>%s</td>
             	        <td>%s</td>
             	        <td>
+            	         <a class="view" 
+						       href="/api/v1/files/%s/download" target="_blank">
+						        View
+						    </a>
             	            <form class="inline"
             	                  action="/web/files/%s/download"
             	                  method="post">
@@ -112,6 +117,7 @@ public ResponseEntity<String> files(
             	                ? "Unknown"
             	                : file.getContentType()),
             	        file.getCreatedAt(),
+            	        id,
             	        id,
             	        csrf,
             	        id,
@@ -218,7 +224,7 @@ public ResponseEntity<String> files(
     return htmlResponse(html);
 }
 
- 
+ 	
 
     @PostMapping("/web/files/upload")
     public ResponseEntity<Void> upload(
@@ -240,6 +246,25 @@ public ResponseEntity<String> files(
         }
     }
 
+    
+    @GetMapping("/web/files/{fileId}/view")
+    public ResponseEntity<Void> createWebViewTicket(
+            @PathVariable("fileId") UUID fileId,
+            Authentication authentication) {
+
+        User user = userService.getUserByUsername(
+                authentication.getName()
+        );
+
+        String ticket = downloadTicketService.createTicket(fileId, user);
+
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create("/api/v1/files/view/" + ticket))
+                .build();
+    }
+    
+    
+    
     @PostMapping("/web/files/{fileId}/download")
     public ResponseEntity<Void> createWebDownloadTicket(
             @PathVariable("fileId") UUID fileId,
@@ -251,7 +276,7 @@ public ResponseEntity<String> files(
 
         String ticket = downloadTicketService.createTicket(fileId, user);
 
-        return redirect("/api/v1/files/download/" + ticket);
+        return redirect("/api/v1/files/view/" + ticket);
     }
 
    
@@ -457,6 +482,19 @@ td:last-child {
 
 .inline button {
     margin-left: 8px;
+}
+.view {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 1px;
+    font-size: 14px;
+}
+
+.view:hover {
+    background: #1d4ed8;
 }
 
 /* Mobile */
