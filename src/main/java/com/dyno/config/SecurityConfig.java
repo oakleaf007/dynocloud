@@ -70,7 +70,25 @@ public class SecurityConfig {
 			.cors(cors->cors.configurationSource(corsConfigurationSource))
 			.csrf(csrf-> csrf.disable())
 			.authorizeHttpRequests(auth-> auth
-					.requestMatchers("/","/index.html","/web/**", "/api/v1", "/api/v1/auth/**","/api/v1/admin/auth/**", "/api/v1/files/**", "/dead-drops/**","/dead-drop", "/dead-drop/**").permitAll()
+					.requestMatchers(
+							"/","/index.html",
+							"/forgot.html",
+							"/signup.html",
+							"/web/**",
+							"/api/v1",
+							"/api/v1/auth/**",
+							"/api/v1/admin/auth/**",
+							"/api/v1/files/**",
+							"/dead-drops/**",
+							"/dead-drop", 
+							"/dead-drop/**",
+							  "/web/forgot-password",
+					            "/reset-password.html",
+					            "/web/reset-password",
+					            "/recovery-error.html"
+							
+							
+							).permitAll()
 					.requestMatchers("/api/v1/admin/storage/**")
 					.hasRole("ADMIN")
 					.anyRequest().authenticated()

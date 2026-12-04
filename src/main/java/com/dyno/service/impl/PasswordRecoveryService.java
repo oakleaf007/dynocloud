@@ -13,13 +13,13 @@ import com.dyno.entity.User;
 import com.dyno.repository.PasswordResetTokenRepository;
 
 @Service
-public class PasswordRecoveryServiceImpl {
+public class PasswordRecoveryService {
 
     private final PasswordResetTokenRepository resetTokenRepository;
     private final PasswordResetTokenService resetTokenService;
     private final PasswordEncoder passwordEncoder;
 
-    public PasswordRecoveryServiceImpl(
+    public PasswordRecoveryService(
             PasswordResetTokenRepository resetTokenRepository,
             PasswordResetTokenService resetTokenService,
             PasswordEncoder passwordEncoder) {
@@ -34,14 +34,14 @@ public class PasswordRecoveryServiceImpl {
     public void resetPassword(PasswordResetReq request) {
 
         // 1. Validate password confirmation
-        if (!request.newPassword().equals(request.confirmPassword())) {
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             throw new IllegalArgumentException(
                     "Passwords do not match");
         }
 
         // 2. Hash submitted reset token
         String tokenHash =
-                resetTokenService.hashResetToken(request.resetToken());
+                resetTokenService.hashResetToken(request.getResetToken());
 
         // 3. Find token
         PasswordResetToken resetToken =
@@ -63,7 +63,7 @@ public class PasswordRecoveryServiceImpl {
 
         // 6. Hash new password using BCrypt
         String encodedPassword =
-                passwordEncoder.encode(request.newPassword());
+                passwordEncoder.encode(request.getNewPassword());
 
         // 7. Update password
         user.setHashedPass(encodedPassword);

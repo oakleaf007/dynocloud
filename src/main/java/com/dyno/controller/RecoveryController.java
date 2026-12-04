@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.dyno.dto.PasswordResetReq;
 import com.dyno.dto.RecoveryVerifyReq;
 import com.dyno.service.RecoveryVerifyService;
-import com.dyno.service.impl.PasswordRecoveryServiceImpl;
+import com.dyno.service.impl.PasswordRecoveryService;
 
 import jakarta.validation.Valid;
 
@@ -19,9 +19,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/auth")
 public class RecoveryController {
 	private final RecoveryVerifyService recoveryVerifyService;
-	private final PasswordRecoveryServiceImpl recoveryService;
+	private final PasswordRecoveryService recoveryService;
 
-	public RecoveryController(RecoveryVerifyService recoveryVerifyService, PasswordRecoveryServiceImpl recoveryService) {
+	public RecoveryController(RecoveryVerifyService recoveryVerifyService, PasswordRecoveryService recoveryService) {
 		super();
 		this.recoveryVerifyService = recoveryVerifyService;
 		this.recoveryService = recoveryService;
