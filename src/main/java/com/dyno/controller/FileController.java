@@ -379,7 +379,7 @@ public ResponseEntity<StreamingResponseBody> downloadWithTicket(
 }
 
 
-//for native browser download
+//for native browser view
 @GetMapping("/view/{ticket}")
 public ResponseEntity<StreamingResponseBody> viewWithTicket(
       @PathVariable("ticket") String ticket) {

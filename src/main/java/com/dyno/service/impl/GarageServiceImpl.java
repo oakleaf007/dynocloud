@@ -129,6 +129,8 @@ public class GarageServiceImpl implements StorageService {
 		garageS3Client.deleteObject(request);
 	}
 
+	
+//	this returns a input stream the other saves it to a file 
 	@Override
 	public InputStream downloadStream(String objectKey) {
 		  GetObjectRequest request = GetObjectRequest.builder()

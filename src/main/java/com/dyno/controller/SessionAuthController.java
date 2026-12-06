@@ -35,43 +35,6 @@ public class SessionAuthController {
 		this.securityContextRepository = securityContextRepository;
 	}
 	
-	@PostMapping("/login")
-	public ResponseEntity<?> login(
-			@RequestBody LoginReq request,
-			HttpServletRequest httpRequest,
-			HttpServletResponse httpResponse
-			){
-		
-		Authentication auth = authenticationManager.authenticate(
-				
-				new UsernamePasswordAuthenticationToken(
-						request.getUsername(),
-						request.getPassword())
-				);
-		HttpSession existingSession = httpRequest.getSession(false);
-		if(existingSession != null) {
-			httpRequest.changeSessionId();
-		}
-		
-		SecurityContext context =
-				SecurityContextHolder.createEmptyContext();
-		context.setAuthentication(auth);
-		
-		SecurityContextHolder.setContext(context);
-		
-		securityContextRepository.saveContext(
-				context, httpRequest, httpResponse);
-		
-		return ResponseEntity.ok(
-				Map.of(
-						"status", "authenticated",
-						"username",  auth.getName()
-						
-						)
-				
-				);
-		
-	}
 
     @GetMapping("/me")
     public ResponseEntity<?> me(Authentication authentication) {

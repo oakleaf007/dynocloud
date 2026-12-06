@@ -35,14 +35,14 @@ import jakarta.servlet.http.HttpServletResponse;
 public class WebPageController {
 
     private final FileService fileService;
-    private final UserService userService;
+  
 
     public WebPageController(
             FileService fileService,
             UserService userService) {
 
         this.fileService = fileService;
-        this.userService = userService;
+       
     }
 
  
@@ -131,32 +131,6 @@ public class WebPageController {
     	    return htmlResponse(html);
     	}
    
-
-
-    private String csrfField(HttpServletRequest request) {
-
-        CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
-
-        if (token == null) {
-            token = (CsrfToken) request.getAttribute(
-                    CsrfToken.class.getName()
-            );
-        }
-
-        if (token == null) {
-            throw new IllegalStateException(
-                    "CSRF token missing. URI: " + request.getRequestURI()
-            );
-        }
-
-        return """
-                <input type="hidden" name="%s" value="%s">
-                """.formatted(
-                    escape(token.getParameterName()),
-                    escape(token.getToken())
-                );
-    }
-
     private static final String CSS = """
             <style>
                 body {
@@ -291,6 +265,32 @@ public class WebPageController {
             </style>
             """;
 
+
+    private String csrfField(HttpServletRequest request) {
+
+        CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
+
+        if (token == null) {
+            token = (CsrfToken) request.getAttribute(
+                    CsrfToken.class.getName()
+            );
+        }
+
+        if (token == null) {
+            throw new IllegalStateException(
+                    "CSRF token missing. URI: " + request.getRequestURI()
+            );
+        }
+
+        return """
+                <input type="hidden" name="%s" value="%s">
+                """.formatted(
+                    escape(token.getParameterName()),
+                    escape(token.getToken())
+                );
+    }
+
+   
 
 
     private String escape(String value) {

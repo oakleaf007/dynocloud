@@ -71,10 +71,16 @@ public class SecurityConfig {
 			.csrf(csrf-> csrf.disable())
 			.authorizeHttpRequests(auth-> auth
 					.requestMatchers(
-							"/","/index.html",
+							"/",
+							"/admin",
+							"/admin/login",
+							"/admin/index.html",
+							"/admin/dashboard",
+							"/index.html",
 							"/forgot.html",
 							"/signup.html",
 							"/web/**",
+							"/web/login",
 							"/api/v1",
 							"/api/v1/auth/**",
 							"/api/v1/admin/auth/**",
@@ -91,6 +97,7 @@ public class SecurityConfig {
 							).permitAll()
 					.requestMatchers("/api/v1/admin/storage/**")
 					.hasRole("ADMIN")
+					.requestMatchers("/admin/**").hasRole("ADMIN")
 					.anyRequest().authenticated()
 					)
 			.oauth2ResourceServer(oauth2->
@@ -144,10 +151,15 @@ public SecurityFilterChain webSecurityFilterChain(
 
     http
         .securityMatcher(
+        		"/",
+        		"/web/login",
+        		"/admin",
+        		"/admin/dashboard",
             "/dashboard",
             "/files",
             "/web/files/**",
-            "/web/logout"
+            "/web/logout",
+            "/web/admin/logout"
         )
         .cors(cors ->
             cors.configurationSource(corsConfigurationSource)
@@ -160,7 +172,10 @@ public SecurityFilterChain webSecurityFilterChain(
             session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
         )
         .authorizeHttpRequests(auth ->
-            auth.anyRequest().authenticated()
+            auth
+            .requestMatchers("/", "/web/login","/admin").permitAll()
+            
+            .anyRequest().authenticated()
         );
 
     return http.build();

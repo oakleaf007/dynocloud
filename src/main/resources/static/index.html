@@ -152,9 +152,7 @@
 
    <form action="/web/login" method="POST">
 
-    <input type="hidden"
-           th:name="${_csrf.parameterName}"
-           th:value="${_csrf.token}">
+     CSRF_FIELD
 
         <label for="username">Username</label>
         <input

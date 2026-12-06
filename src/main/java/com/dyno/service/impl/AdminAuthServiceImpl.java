@@ -116,5 +116,45 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         );
     }
     
+    @Override
+    public Admin authenticate(AdminLoginRequest request) {
+    	
+    	  if (adminRepository.count() == 0) {
+
+              // Validate external bootstrap key
+              if (!adminKeyVerifier.verifyAdminKey(request.adminKey())) {
+                  throw new BadCredentialsException(
+                      "Invalid admin credentials"
+                  );
+              }
+              
+              Admin admin = new Admin();
+              
+              admin.setUsername(null);
+              admin.setPassword(passwordEncoder.encode(request.password()));
+              admin.setEnabled(true);
+              admin.setCreatedAt(Instant.now());
+              return adminRepository.saveAndFlush(admin);
+              
+              
+    	  }
+    	  
+        Admin admin = adminRepository
+                .findByUsername(request.username())
+                .orElseThrow(() ->
+                    new BadCredentialsException("Invalid credentials")
+                );
+
+        if (!admin.isEnabled() ||
+            !passwordEncoder.matches(
+                request.password(),
+                admin.getPassword())) {
+
+            throw new BadCredentialsException("Invalid credentials");
+        }
+
+        return admin;
+    }
+    
 
 }

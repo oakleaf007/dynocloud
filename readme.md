@@ -23,7 +23,8 @@ It provides secure user authentication, file management, object storage integrat
 - Temp file upload/ dead-drop feature added(upload & download only).
 - Dead drop cleanup added.
 - Dead drop SSR HTML added.
-- Dynocloud SSR HTML added.
+- DynoCloud SSR HTML added.
+- DynoCloud admin HTML added.
 
 ## Note
 
@@ -31,6 +32,31 @@ It provides secure user authentication, file management, object storage integrat
 - Check the application.properties(included in resources folder) for required env variables.
 - All property files included , you need to configure env variables only.
 - Currently native browser view by streaming the deccrypted file.
+
+### External Dependencies
+
+- Garage (self hosted) or any S3 compatible storage system.
+  
+- OpenBao KMS(self hosted) for KEK management.
+
+- PostgreSQL or any SQL database.
+
+### How to run
+ After setting the env file and external services you can simply run it by using this command inside your terminal.
+
+- Export env variable in terminal shell:
+
+```bash
+set -a
+source /path/to/filename.env or .env
+set +a
+```
+- Run the jar file (in the folder that contains the jar file)
+
+```bash
+java -jar DynoCloud-x.x.x.jar --spring.profiles.active=prod
+```
+ 
 
 ### Required Env Configuration
 

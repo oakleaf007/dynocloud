@@ -48,6 +48,6 @@ tasks.named('test') {
 }
 tasks.named('bootJar'){
 
-	exclude('**/*.pem', '**/*.key')
+	exclude('**/*.pem', '**/*.key', '**/application-local.properties')
 	
 }
