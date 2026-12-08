@@ -18,9 +18,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.cors.CorsConfigurationSource;
+
+import com.dyno.security.RateLimitFilter;
+import com.dyno.security.RateLimitService;
 
 @Configuration
 @EnableWebSecurity
@@ -63,12 +67,14 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
 			JwtAuthenticationConverter jwtAuthenticationConverter,
+			RateLimitService rateLimitService,
 			@Qualifier("corsConfigSource") CorsConfigurationSource  corsConfigurationSource
 			)
 			throws Exception {
 		http
 			.cors(cors->cors.configurationSource(corsConfigurationSource))
 			.csrf(csrf-> csrf.disable())
+			.addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
 			.authorizeHttpRequests(auth-> auth
 					.requestMatchers(
 							"/",
@@ -145,6 +151,7 @@ public class SecurityConfig {
 public SecurityFilterChain webSecurityFilterChain(
         HttpSecurity http,
         SecurityContextRepository securityContextRepository,
+        RateLimitService rateLimitService,
         @Qualifier("corsConfigSource")
         CorsConfigurationSource corsConfigurationSource
 ) throws Exception {
@@ -165,6 +172,10 @@ public SecurityFilterChain webSecurityFilterChain(
             cors.configurationSource(corsConfigurationSource)
         )
         .csrf(csrf -> {})
+        .addFilterBefore(
+        	    new RateLimitFilter(rateLimitService),
+        	    UsernamePasswordAuthenticationFilter.class
+        	)
         .securityContext(context ->
             context.securityContextRepository(securityContextRepository)
         )

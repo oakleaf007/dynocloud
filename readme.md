@@ -19,8 +19,8 @@ It provides secure user authentication, file management, object storage integrat
 - Recovery-phrase-based password recovery (No Email based recovery available).
 - Admin creation with single-time bootstrap pattern.
 - Admin panel for storage overview (currently you can see only total used & total files).
-- Session based authentication added (seperate endpoints, check SessionAuthController).
 - Temp file upload/ dead-drop feature added(upload & download only).
+
 - Dead drop cleanup added.
 - Dead drop SSR HTML added.
 - DynoCloud SSR HTML added.
@@ -28,10 +28,10 @@ It provides secure user authentication, file management, object storage integrat
 
 ## Note
 
-- Streaming isn't seekable yet.
+- Separate controllers (webController folder) to handle SSR frontend request and HTML rendering.
 - Check the application.properties(included in resources folder) for required env variables.
 - All property files included , you need to configure env variables only.
-- Currently native browser view by streaming the deccrypted file.
+- Currently native browser view by streaming the deccrypted temp file.
 
 ### External Dependencies
 
