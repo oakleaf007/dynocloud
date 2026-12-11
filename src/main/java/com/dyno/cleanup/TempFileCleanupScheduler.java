@@ -31,7 +31,7 @@ public class TempFileCleanupScheduler {
     private static final Duration MAX_AGE =
             Duration.ofHours(1);
 
-    @Scheduled(fixedDelay = 60000)
+    @Scheduled(fixedDelay = 600000)
     public void cleanupTempFiles() {
 
         Instant cutoff = Instant.now().minus(MAX_AGE);

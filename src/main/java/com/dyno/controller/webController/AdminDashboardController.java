@@ -8,15 +8,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.dyno.dto.admin.StorageOverviewDTO;
-import com.dyno.service.StorageAnalyticsService;
+import com.dyno.service.AdminServices;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 public class AdminDashboardController {
-	private final StorageAnalyticsService storageAnalyticsService;
+	private final AdminServices storageAnalyticsService;
 
-	public AdminDashboardController(StorageAnalyticsService storageAnalyticsService) {
+	public AdminDashboardController(AdminServices storageAnalyticsService) {
 		super();
 		this.storageAnalyticsService = storageAnalyticsService;
 	}
@@ -47,7 +47,7 @@ public class AdminDashboardController {
     	                    </form>
     	                </header>
     	                <main>
-                    <h1>DynoCloud Admin Dashboard</h1>
+                    <h2>DynoCloud Admin Dashboard</h2>
 
                     <h2>Storage Overview</h2>
 					<div id ="container">

@@ -1,4 +1,4 @@
-package com.dyno.service.impl;
+package com.dyno.service.admin;
 
 import java.util.List;
 
@@ -6,12 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.dyno.dto.admin.StorageOverviewDTO;
+import com.dyno.dto.admin.UserInfoDTO;
 import com.dyno.entity.FileStatus;
 import com.dyno.repository.FileRepository;
 import com.dyno.repository.UserRepository;
-import com.dyno.service.StorageAnalyticsService;
+import com.dyno.service.AdminServices;
 @Service
-public class StorageAnalyticsServiceImpl  implements StorageAnalyticsService{
+public class StorageAnalyticsServiceImpl  implements AdminServices{
 
 
 	
@@ -61,5 +62,10 @@ public class StorageAnalyticsServiceImpl  implements StorageAnalyticsService{
 	                averageStoragePerUserGb
 	        );
 	}
+		@Override
+		public UserInfoDTO getAllUsers() {
+			// TODO Auto-generated method stub
+			return null;
+		}
 
 }

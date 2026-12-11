@@ -7,14 +7,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dyno.dto.admin.StorageOverviewDTO;
-import com.dyno.service.StorageAnalyticsService;
+import com.dyno.service.AdminServices;
 
 @RestController
 @RequestMapping("/api/v1/admin/storage")
 public class AdminController {
-	private final  StorageAnalyticsService storageAnalyticsService;
+	private final  AdminServices storageAnalyticsService;
 
-	public AdminController(StorageAnalyticsService storageAnalyticsService) {
+	public AdminController(AdminServices storageAnalyticsService) {
 		super();
 		this.storageAnalyticsService = storageAnalyticsService;
 	}

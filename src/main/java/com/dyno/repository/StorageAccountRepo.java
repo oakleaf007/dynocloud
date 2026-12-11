@@ -10,4 +10,6 @@ import com.dyno.entity.Storage;
 public interface StorageAccountRepo extends JpaRepository<Storage, UUID>{
 	
 	Optional<Storage> findByUserId(UUID userId);
+
+	
 }

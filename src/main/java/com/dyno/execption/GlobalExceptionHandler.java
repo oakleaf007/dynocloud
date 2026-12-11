@@ -3,10 +3,12 @@ package com.dyno.execption;
 import java.time.Instant;
 import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MultipartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -67,6 +69,19 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_IMPLEMENTED)
                 .body(response);
     }
+	
+	@ExceptionHandler(MultipartException.class)
+	public ResponseEntity<Void> handleMaxUpload(
+			MultipartException ex){
+		System.out.println("GLOBAL UPLOAD EXCEPTION HANDLER HIT");
+		return ResponseEntity
+				.status(HttpStatus.SEE_OTHER)
+				.header(HttpHeaders.LOCATION, "/files?error=size")
+				.build();
+				
+	}
+	
+
 	
 	
 }

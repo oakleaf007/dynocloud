@@ -2,11 +2,10 @@ package com.dyno.service;
 
 import java.util.UUID;
 
-import com.dyno.entity.Storage;
-import com.dyno.repository.StorageAccountRepo;
+import com.dyno.dto.StorageInfo;
 
 public interface StorageQuotaService {
-	long checkQuota();
+	StorageInfo checkQuota(UUID id);
 	
 	void reserveQuota(UUID userId, long fileSize);
 	

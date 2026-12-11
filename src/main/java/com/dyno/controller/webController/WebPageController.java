@@ -10,8 +10,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.dyno.dto.StorageInfo;
 import com.dyno.service.FileService;
-import com.dyno.service.UserService;
+import com.dyno.service.StorageCheck;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -19,13 +20,14 @@ import jakarta.servlet.http.HttpServletRequest;
 public class WebPageController {
 
     private final FileService fileService;
-  
+    private final StorageCheck storageCheck;
 
     public WebPageController(
             FileService fileService,
-            UserService userService) {
+            StorageCheck storageCheck) {
 
         this.fileService = fileService;
+		this.storageCheck = storageCheck;
        
     }
 
@@ -44,6 +46,9 @@ public class WebPageController {
     	    long fileCount = fileService.countUserFiles(username);
     	    
     	    String csrf= csrfField(request);
+    	    
+    	    StorageInfo info = storageCheck.checkAvailableStorage(authentication);
+    	    
     	    
     	    
     	    String html = """
@@ -85,6 +90,7 @@ public class WebPageController {
     	                <main>
     	                    <h1>Dashboard</h1>
     	                    <p>Welcome, %s.</p>
+    	                    <p>Storage available: %.2f / %.2f    </p>
 
     	                    <div class="section">
     	                        <h2>My Files</h2>
@@ -109,6 +115,8 @@ public class WebPageController {
     	                CSS,
     	                csrf,
     	                escape(username),
+    	                info.availableStorage(),
+    	                info.totalStorage(),
     	                fileCount
     	            );
 

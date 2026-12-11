@@ -1,15 +1,12 @@
 
 package com.dyno.controller.webController;
 
-import java.io.IOException;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-import org.springframework.core.io.buffer.DataBuffer;
+import org.apache.tomcat.util.http.fileupload.impl.SizeLimitExceededException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,11 +14,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import com.dyno.dto.FileDownloadInfo;
 import com.dyno.dto.FileResponse;
 import com.dyno.entity.User;
 import com.dyno.service.FileService;
@@ -136,6 +136,10 @@ public ResponseEntity<String> files(
         message = "<p class='error'>File deletion failed.</p>";
     }else if("true".equals(deleted)) {
     	message="<p class='success'>File deleted successfully</p>";
+    }else if ("size".equals(error)) {
+        message="<p>Maximum upload size exceeded (500MB).</p>";
+    }else if ("sizeLimit".equals(error)) {
+        message="<p>Maximum upload size exceeded (500MB).</p>";
     }
 
     String html = """
@@ -170,7 +174,7 @@ public ResponseEntity<String> files(
                 %s
 
                 <section class="section">
-                    <h2>Upload File</h2>
+                    <h2>Upload File (max 500MB)</h2>
 
                     <form action="/web/files/upload"
                           method="post"
@@ -240,7 +244,20 @@ public ResponseEntity<String> files(
 
             return redirect("/files?uploaded=true");
 
-        } catch (Exception ex) {
+        }catch (MaxUploadSizeExceededException ex) {
+        	ex.printStackTrace();
+        	return redirect("files?error=size");
+        	
+        } catch (SizeLimitExceededException ex) {
+        	ex.printStackTrace();
+        	return redirect("files?error=sizeLimit");
+        	
+        }
+        
+        catch (Exception ex) {
+        	
+        
+        	
             ex.printStackTrace();
             return redirect("/files?error=upload");
         }

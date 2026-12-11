@@ -25,6 +25,7 @@ It provides secure user authentication, file management, object storage integrat
 - Dead drop SSR HTML added.
 - DynoCloud SSR HTML added.
 - DynoCloud admin HTML added.
+-Rate limiter added.
 
 ## Note
 
@@ -66,6 +67,12 @@ spring.datasource.url=${POSTGRE_URL}
 spring.datasource.username=${POSTGRE_USERNAME}
 spring.datasource.password=${POSTGRE_PASSWORD}
 
+# default storage quota in GB
+dynocloud.storage.default-quota-gb=${STORAGE_QUOTA}
+
+# max file size
+spring.servlet.multipart.max-file-size=${MAX_FILE_SIZE}
+spring.servlet.multipart.max-request-size=${MAX_REQUEST_SIZE}
 
 
 # JWT Configuration

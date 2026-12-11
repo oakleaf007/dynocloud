@@ -49,6 +49,4 @@ public class UserServiceImpl implements UserService{
 					new UsernameNotFoundException("user not found"));
 					
 				}
-	
-
 }

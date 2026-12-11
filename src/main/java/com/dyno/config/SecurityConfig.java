@@ -20,11 +20,14 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.cors.CorsConfigurationSource;
 
 import com.dyno.security.RateLimitFilter;
 import com.dyno.security.RateLimitService;
+import com.dyno.service.StorageQuotaService;
+import com.dyno.service.UserService;
 
 @Configuration
 @EnableWebSecurity
@@ -144,7 +147,6 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	
 
 @Bean
 @Order(2)
@@ -154,6 +156,7 @@ public SecurityFilterChain webSecurityFilterChain(
         RateLimitService rateLimitService,
         @Qualifier("corsConfigSource")
         CorsConfigurationSource corsConfigurationSource
+        
 ) throws Exception {
 
     http
@@ -188,6 +191,8 @@ public SecurityFilterChain webSecurityFilterChain(
             
             .anyRequest().authenticated()
         );
+    
+
 
     return http.build();
 }

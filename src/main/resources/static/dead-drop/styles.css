@@ -6,7 +6,7 @@
 }
 
 body {
-    background: #0b0b0b;
+   
     color: #fff;
     font-family: Arial, sans-serif;
     font-size: 14px;
@@ -21,12 +21,12 @@ body {
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #ddd;
-    color: #fff;
+    color: #111;
 }
 
 .brand {
 	padding:10px;
-   color: #39834a;
+   color: #111;
     text-decoration: none;
     font-size: 17px;
     font-weight: bold;
@@ -46,7 +46,9 @@ body {
 .container {
     width: calc(100% - 32px);
     max-width: 440px;
-    margin: 55px auto;
+    margin: 20px auto;
+    border: 2px solid #ddd;
+    padding: 10px;
 }
 
 .hero {
@@ -90,7 +92,8 @@ body {
 
 .upload-card {
     padding: 0;
-    background: #0b0b0b;
+    color: #0b0b0b;
+    
     border: none;
 }
 
@@ -227,6 +230,9 @@ body {
 	width:100%;
 	padding: 10px;
 	
+}
+.card-heading{
+	color:#111;
 }
 
 

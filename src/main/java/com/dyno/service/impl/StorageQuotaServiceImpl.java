@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.dyno.dto.StorageInfo;
 import com.dyno.entity.Storage;
 import com.dyno.repository.StorageAccountRepo;
 import com.dyno.service.StorageQuotaService;
@@ -25,9 +26,26 @@ public class StorageQuotaServiceImpl implements StorageQuotaService{
 
 
 	@Override
-	public long checkQuota() {
+	public StorageInfo checkQuota(UUID id) {
 		// TODO Auto-generated method stub
-		return 0;
+		Storage storage = storageRepo.findByUserId(id)
+							.orElseThrow(
+									()->
+									new RuntimeException("Storage not found")
+									);
+		
+		long availableBytes = storage.getQuotaBytes()
+				-storage.getUsedBytes()-storage.getReserveByte();
+		
+		long totalBytes = storage.getQuotaBytes();
+		
+		float totalStorage = totalBytes/ (1024.0f *1024* 1024);
+		float availableStorage = availableBytes/(1024.0f * 1024 * 1024);
+		
+		return new StorageInfo(
+				totalStorage,
+				availableStorage
+				);
 	}
 
 

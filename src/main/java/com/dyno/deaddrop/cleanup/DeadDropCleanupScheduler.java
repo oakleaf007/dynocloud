@@ -21,7 +21,7 @@ public class DeadDropCleanupScheduler {
 
     @Scheduled(
         fixedDelayString =
-            "${dynocloud.dead-drop.cleanup-delay:60000}"
+            "${dynocloud.dead-drop.cleanup-delay:600000}"
     )
     public void cleanup() {
 
