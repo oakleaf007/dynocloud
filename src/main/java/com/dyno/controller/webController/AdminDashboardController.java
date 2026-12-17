@@ -28,6 +28,7 @@ public class AdminDashboardController {
 		
 		String csrfToken = csrfField(request);
 		
+		
 		String html = """
                 <!DOCTYPE html>
                 <html>
@@ -137,6 +138,7 @@ public class AdminDashboardController {
 	                    "CSRF token missing. URI: " + request.getRequestURI()
 	            );
 	        }
+	        System.out.println(token);
 
 	        return """
 	                <input type="hidden" name="%s" value="%s">

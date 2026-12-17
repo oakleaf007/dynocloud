@@ -36,7 +36,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("/admin")
+
 public class AdminWebLoginController {
 
 	private final AdminAuthService adminAuthService;
@@ -51,7 +51,7 @@ public class AdminWebLoginController {
 	}
 	
 	
-	@PostMapping("/login")
+	@PostMapping("admin/login")
 	public ResponseEntity<?> adminLogin(
 			@RequestParam("username") String username,
 			@RequestParam("password") String password,
@@ -148,6 +148,7 @@ public class AdminWebLoginController {
 	@GetMapping("/admin")
 	public ResponseEntity<String> loginPage(HttpServletRequest request)
 	throws IOException{
+		System.out.println("/admin was called");
 		ClassPathResource resource = 
 				new ClassPathResource("static/admin/index.html");
 		

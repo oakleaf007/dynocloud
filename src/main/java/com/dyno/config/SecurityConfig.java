@@ -83,8 +83,8 @@ public class SecurityConfig {
 							"/",
 							"/admin",
 							"/admin/login",
-							"/admin/index.html",
-							"/admin/dashboard",
+							
+							
 							"/index.html",
 							"/forgot.html",
 							"/signup.html",
@@ -164,6 +164,7 @@ public SecurityFilterChain webSecurityFilterChain(
         		"/",
         		"/web/login",
         		"/admin",
+        		"/admin/index.html",
         		"/admin/dashboard",
             "/dashboard",
             "/files",
@@ -187,8 +188,9 @@ public SecurityFilterChain webSecurityFilterChain(
         )
         .authorizeHttpRequests(auth ->
             auth
-            .requestMatchers("/", "/web/login","/admin").permitAll()
-            
+            .requestMatchers("/", "/web/login","/admin","/admin/login","/admin/index.html").permitAll()
+            .requestMatchers("/admin/dashboard")
+            .hasRole("ADMIN")
             .anyRequest().authenticated()
         );
     
