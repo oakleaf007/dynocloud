@@ -32,10 +32,7 @@ import com.dyno.service.UserService;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder(12);
-	}
+
 	@Bean
 	public AuthenticationManager authenticationManager(
 			AuthenticationConfiguration configuration)
@@ -82,9 +79,7 @@ public class SecurityConfig {
 					.requestMatchers(
 							"/",
 							"/admin",
-							"/admin/login",
-							
-							
+							"/admin/login",			
 							"/index.html",
 							"/forgot.html",
 							"/signup.html",

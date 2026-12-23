@@ -245,11 +245,11 @@ public ResponseEntity<String> files(
             return redirect("/files?uploaded=true");
 
         }catch (MaxUploadSizeExceededException ex) {
-        	ex.printStackTrace();
+        	
         	return redirect("files?error=size");
         	
         } catch (SizeLimitExceededException ex) {
-        	ex.printStackTrace();
+        	
         	return redirect("files?error=sizeLimit");
         	
         }
@@ -258,7 +258,7 @@ public ResponseEntity<String> files(
         	
         
         	
-            ex.printStackTrace();
+       
             return redirect("/files?error=upload");
         }
     }
@@ -293,7 +293,7 @@ public ResponseEntity<String> files(
 
         String ticket = downloadTicketService.createTicket(fileId, user);
 
-        return redirect("/api/v1/files/view/" + ticket);
+        return redirect("/api/v1/files/download/" + ticket);
     }
 
    
