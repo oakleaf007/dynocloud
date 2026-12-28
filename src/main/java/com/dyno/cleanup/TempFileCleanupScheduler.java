@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.dyno.service.impl.PreviewFileRegistry;
+
 @Component
 public class TempFileCleanupScheduler {
 
@@ -31,12 +33,16 @@ public class TempFileCleanupScheduler {
     private static final Duration MAX_AGE =
             Duration.ofHours(1);
 
-    @Scheduled(fixedDelay = 600000)
+
+
+	@Scheduled(fixedDelay = 600000)
     public void cleanupTempFiles() {
 
         Instant cutoff = Instant.now().minus(MAX_AGE);
 
         int deleted = 0;
+        
+        
 
         try (Stream<Path> files = Files.list(TEMP_DIR)) {
 
@@ -58,6 +64,7 @@ public class TempFileCleanupScheduler {
                     if (lastModified.isBefore(cutoff)) {
 
                         if (Files.deleteIfExists(file)) {
+                        
                             deleted++;
 
                             log.info(

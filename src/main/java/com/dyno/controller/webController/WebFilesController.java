@@ -1,10 +1,14 @@
 
 package com.dyno.controller.webController;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import org.apache.tomcat.util.http.fileupload.impl.SizeLimitExceededException;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +26,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.dyno.dto.FileDownloadInfo;
 import com.dyno.dto.FileResponse;
 import com.dyno.entity.User;
 import com.dyno.service.FileService;
@@ -88,7 +93,7 @@ public ResponseEntity<String> files(
             	        <td>%s</td>
             	        <td>
             	         <a class="view" 
-						       href="/api/v1/files/%s/download" target="_blank">
+						       href="/web/files/%s/preview" target="_blank">
 						        View
 						    </a>
             	            <form class="inline"
@@ -264,22 +269,117 @@ public ResponseEntity<String> files(
     }
 
     
-    @GetMapping("/web/files/{fileId}/view")
-    public ResponseEntity<Void> createWebViewTicket(
+    @GetMapping("/web/files/{fileId}/preview")
+    public ResponseEntity<String> preview(
             @PathVariable("fileId") UUID fileId,
-            Authentication authentication) {
+            Authentication auth) throws IOException {
 
-        User user = userService.getUserByUsername(
-                authentication.getName()
+        User user = userService.getUserByUsername(auth.getName());
+
+        FileDownloadInfo file = fileService.prepareStreamingDownload(fileId, user);
+
+        String contentType = file.getContentType();
+        String streamUrl = "/api/v1/files/" + fileId + "/download";
+
+
+        String previewContent = buildPreviewElement(
+                contentType,
+             
+                streamUrl
         );
 
-        String ticket = downloadTicketService.createTicket(fileId, user);
+        String html = loadPreviewTemplate();
+        
+     
 
-        return ResponseEntity.status(HttpStatus.FOUND)
-                .location(URI.create("/api/v1/files/view/" + ticket))
-                .build();
+        if("application/pdf".equals(contentType)) {
+        	return ResponseEntity
+        			.status(HttpStatus.FOUND)
+        			.location(URI.create(streamUrl))
+        			.build();
+        }
+
+        html = html.replace("{{PREVIEW_CONTENT}}",
+                previewContent);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentType(MediaType.TEXT_HTML)
+                .body(html);
     }
-    
+    private String buildPreviewElement(
+            String contentType,
+       
+            String streamUrl) {
+
+        if (contentType == null) {
+            return unsupportedPreview();
+        }
+
+        if (contentType.startsWith("video/")) {
+            return """
+                    <video controls preload="metadata">
+                        <source src="%s" type="%s">
+                        Your browser does not support video playback.
+                    </video>
+                    """.formatted(
+                        escape(streamUrl),
+                        escape(contentType)
+                    );
+        }
+
+        if (contentType.startsWith("audio/")) {
+            return """
+                    <audio controls preload="metadata">
+                        <source src="%s" type="%s">
+                        Your browser does not support audio playback.
+                    </audio>
+                    """.formatted(
+                        escape(streamUrl),
+                        escape(contentType)
+                    );
+        }
+
+
+
+        if (contentType.startsWith("image/")) {
+            return """
+                    <img
+                        class="preview-image"
+                        src="%s"
+                        alt="Image preview">
+                    """.formatted(escape(streamUrl));
+        }
+
+        return unsupportedPreview();
+    }
+    private String loadPreviewTemplate() throws IOException {
+    	
+    	ClassPathResource resource = 
+    			new ClassPathResource("static/preview.html");
+        try (InputStream input = resource.getInputStream()) {
+
+
+            return new String(
+                    input.readAllBytes(),
+                    StandardCharsets.UTF_8
+            );
+        }
+    }
+    private String unsupportedPreview() {
+        return """
+                <div class="unsupported">
+                    <h2>Preview not available</h2>
+                    <p>
+                        DynoCloud cannot preview this file type
+                        in your browser.
+                    </p>
+                    <p>
+                        You can download the file to open it.
+                    </p>
+                </div>
+                """;
+    }
     
     
     @PostMapping("/web/files/{fileId}/download")

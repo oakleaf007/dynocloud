@@ -1,7 +1,6 @@
 package com.dyno.controller;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -9,8 +8,6 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import org.aspectj.bridge.AbortException;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -35,7 +32,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.dyno.dto.DecryptedFile;
-import com.dyno.dto.DownloadResponse;
 import com.dyno.dto.DownloadTicketResponse;
 import com.dyno.dto.FileDownloadInfo;
 import com.dyno.dto.FileResponse;
@@ -45,6 +41,7 @@ import com.dyno.entity.User;
 import com.dyno.service.FileService;
 import com.dyno.service.UserService;
 import com.dyno.service.impl.DownloadTicketService;
+import com.dyno.service.impl.PreviewFileRegistry;
 
 @RestController
 @RequestMapping("/api/v1/files")
@@ -52,11 +49,14 @@ public class FileController {
 	private final FileService fileService;
 	private final UserService userService;
 	private final DownloadTicketService downloadTicketService;
-	public FileController(FileService fileService, UserService userService, DownloadTicketService downloadTicketService) {
+	private final PreviewFileRegistry previewFileRegistry;
+	
+	public FileController(FileService fileService, UserService userService, DownloadTicketService downloadTicketService, PreviewFileRegistry previewFileRegistry) {
 		super();
 		this.fileService = fileService;
 		this.userService=userService;
 		this.downloadTicketService = downloadTicketService;
+		this.previewFileRegistry = previewFileRegistry;
 	}
 	
 	
@@ -122,7 +122,7 @@ public class FileController {
 		
 		User user = userService.getUserByUsername(auth.getName());
 		
-		DecryptedFile file = fileService.download(fileId, user);
+		DecryptedFile file = previewFileRegistry.getOrCreate(fileId, user);
 		/**
 		Resource resource = new FileSystemResource(decryptedFile.getPath());
 		**/

@@ -45,8 +45,14 @@ public class FileServiceImpl implements FileService{
 	private final StorageQuotaService storageQuotaService;
 	private final EncryptionService encryptionService;
 	
-	public FileServiceImpl(StorageService storageService, StoredFileRepository fileRepository,
-			ObjectKeyService objectKeyService, UserRepository userRepository, StorageCleanupRepo cleanupRepo, StorageQuotaService storageQuotaService, EncryptionService encryptionService) {
+	public FileServiceImpl(StorageService storageService, 
+			StoredFileRepository fileRepository,
+						ObjectKeyService objectKeyService,
+			UserRepository userRepository,
+			StorageCleanupRepo cleanupRepo,
+			StorageQuotaService storageQuotaService,
+			EncryptionService encryptionService
+			) {
 		super();
 		this.storageService = storageService;
 		this.fileRepository = fileRepository;
@@ -55,6 +61,7 @@ public class FileServiceImpl implements FileService{
 		this.cleanupRepo = cleanupRepo;
 		this.storageQuotaService = storageQuotaService;
 		this.encryptionService = encryptionService;
+		
 		 System.out.println("==================================");
 		    System.out.println("STORAGE SERVICE INJECTED:");
 		    System.out.println(storageService.getClass().getName());

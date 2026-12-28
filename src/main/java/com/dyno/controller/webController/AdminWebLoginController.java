@@ -148,7 +148,7 @@ public class AdminWebLoginController {
 	@GetMapping("/admin")
 	public ResponseEntity<String> loginPage(HttpServletRequest request)
 	throws IOException{
-		System.out.println("/admin was called");
+	
 		ClassPathResource resource = 
 				new ClassPathResource("static/admin/index.html");
 		

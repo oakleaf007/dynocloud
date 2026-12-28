@@ -52,10 +52,12 @@ public class AuthServiceImpl implements AuthService {
 		if(userRepository.existsByUsername(request.getUsername())) {
 			throw new UsernameAlreadyExistsException("username already exists");
 		}
-		if(request.getEmail() !=null && !request.getEmail().isBlank())
-		if(userRepository.existsByEmail(request.getEmail())) {
-			throw new EmailAlreadyExistsException("email already exists");
+		if(request.getEmail() !=null && !request.getEmail().isBlank()) {
+			if(userRepository.existsByEmail(request.getEmail())) {
+				throw new EmailAlreadyExistsException("email already exists");
+			}
 		}
+		
 		
 		User user = new User();
 		

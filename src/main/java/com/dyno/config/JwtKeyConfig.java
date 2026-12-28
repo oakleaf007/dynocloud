@@ -61,12 +61,12 @@ public class JwtKeyConfig {
 	RSAPrivateKey privatekey) {
 		
 	
-		RSAKey rsakey = new RSAKey.Builder(publicKey)
+		RSAKey rsaKey = new RSAKey.Builder(publicKey)
 				.privateKey(privatekey)
 				.build();
 		
 		JWKSource<SecurityContext> jwkSource=
-				new ImmutableJWKSet<>(new JWKSet(rsakey));
+				new ImmutableJWKSet<>(new JWKSet(rsaKey));
 		
 //		actual jwt creation and returning it
 		return new NimbusJwtEncoder(jwkSource);
