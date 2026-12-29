@@ -92,7 +92,7 @@ dynocloud.dead-drop.storage.secret-key=${D_DROP_SECRET_KEY}
 
 
 
-# Dead Drop Public URL (optional)
+# Dead Drop Public URL
 dynocloud.dead-drop.public-base-url=http://localhost:8080/dead-drops
 
 # For admin creation
