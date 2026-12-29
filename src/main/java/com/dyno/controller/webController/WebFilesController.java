@@ -262,7 +262,7 @@ public ResponseEntity<String> files(
         catch (Exception ex) {
         	
         
-        	
+        	ex.printStackTrace();
        
             return redirect("/files?error=upload");
         }

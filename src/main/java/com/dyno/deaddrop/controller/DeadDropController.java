@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.dyno.deaddrop.app.DeadDropDownloadService;
@@ -29,6 +30,7 @@ import com.dyno.deaddrop.dto.DeadDropUploadRequest;
 import com.dyno.deaddrop.dto.DeadDropUploadResponse;
 import com.dyno.deaddrop.util.DeadDropHtmlResponseBuilder;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @RestController
@@ -50,17 +52,25 @@ public class DeadDropController {
     
     public RedirectView upload(
             @RequestPart("file") MultipartFile file,
-            HttpSession session
+            HttpSession session,
+            HttpServletRequest req
     ) throws IOException, GeneralSecurityException {
     	long MAX_FILE_SIZE=500L*1024*1024;
     	if(file.getSize()> MAX_FILE_SIZE) {
     		 throw new IllegalArgumentException("File size exceeds the 500MB limit.");
     	}
+    	
+    	String baseUrl = ServletUriComponentsBuilder
+    			.fromRequestUri(req)
+    			.replacePath(null)
+    			.build()
+    			.toString();
         DeadDropUploadRequest request =
                 new DeadDropUploadRequest(
                         file,
                        file.getOriginalFilename(),
-                       file.getContentType()
+                       file.getContentType(),
+                       baseUrl
                 );
 
         DeadDropUploadResponse response =

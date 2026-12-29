@@ -12,273 +12,191 @@ import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.dyno.dto.EncryptionResult;
-import com.dyno.service.EncryptionService;
 import com.dyno.deaddrop.domain.DeadDropStatus;
 import com.dyno.deaddrop.dto.DeadDropUploadRequest;
 import com.dyno.deaddrop.dto.DeadDropUploadResponse;
 import com.dyno.deaddrop.entity.DeadDropEntity;
 import com.dyno.deaddrop.repository.DeadDropJpaRepository;
 import com.dyno.deaddrop.storage.DeadDropObjectStorage;
+import com.dyno.dto.EncryptionResult;
+import com.dyno.service.EncryptionService;
 
 @Service
 public class DeadDropUploadService {
 
-    private static final Logger LOGGER =
-            Logger.getLogger(DeadDropUploadService.class.getName());
+	private static final Logger LOGGER = Logger.getLogger(DeadDropUploadService.class.getName());
 
-    private static final long EXPIRATION_SECONDS = 8600L;
+	private static final long EXPIRATION_SECONDS = 8600L;
 
-    // V3 = chunked AES-256-GCM encryption format.
-    private static final int ENCRYPTION_VERSION = 3;
+	// V3 = chunked AES-256-GCM encryption format.
+	private static final int ENCRYPTION_VERSION = 3;
 
-    private final DeadDropJpaRepository repository;
-    private final DeadDropObjectStorage storage;
-    private final DeadDropTokenService tokenService;
-    private final EncryptionService encryptionService;
-    private final String publicBaseUrl;
-  
+	private final DeadDropJpaRepository repository;
+	private final DeadDropObjectStorage storage;
+	private final DeadDropTokenService tokenService;
+	private final EncryptionService encryptionService;
 
-    public DeadDropUploadService(
-            DeadDropJpaRepository repository,
-            DeadDropObjectStorage storage,
-            DeadDropTokenService tokenService,
-            EncryptionService encryptionService,
-           
-            @Value("${dynocloud.dead-drop.public-base-url}")
-            String publicBaseUrl
-    ) {
+	public DeadDropUploadService(
 
-        this.repository = repository;
-        this.storage = storage;
-        this.tokenService = tokenService;
-        this.encryptionService = encryptionService;
-        
-        if (publicBaseUrl == null || publicBaseUrl.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Dead Drop public base URL is not configured"
-            );
-        }
+			DeadDropJpaRepository repository, DeadDropObjectStorage storage, DeadDropTokenService tokenService,
+			EncryptionService encryptionService
 
-        this.publicBaseUrl = FileServiceHelper.removeTrailingSlashes(publicBaseUrl);
-		
-		
-    }
+	) {
 
-    public DeadDropUploadResponse upload(
-            DeadDropUploadRequest request
-    ) throws IOException, GeneralSecurityException {
+		this.repository = repository;
+		this.storage = storage;
+		this.tokenService = tokenService;
+		this.encryptionService = encryptionService;
 
-        if (request == null || request.file() == null) {
-            throw new IllegalArgumentException(
-                    "Upload request and file are required"
-            );
-        }
+	}
 
-        MultipartFile file = request.file();
+	public DeadDropUploadResponse upload(DeadDropUploadRequest request) throws IOException, GeneralSecurityException {
 
-        if (file.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "File cannot be empty"
-            );
-        }
+		String publicBaseUrl = request.baseUrl();
+		publicBaseUrl = FileServiceHelper.removeTrailingSlashes(publicBaseUrl) + "/dead-drops";
 
-      
-        UUID deadDropId = UUID.randomUUID();
+		if (request == null || request.file() == null) {
+			throw new IllegalArgumentException("Upload request and file are required");
+		}
 
-        String publicToken = tokenService.generateToken();
+		MultipartFile file = request.file();
 
-        String deletionSecret = tokenService.generateToken();
+		if (file.isEmpty()) {
+			throw new IllegalArgumentException("File cannot be empty");
+		}
 
-        String storageKey = UUID.randomUUID().toString();
+		UUID deadDropId = UUID.randomUUID();
 
-        Path plaintextFile = null;
-        Path encryptedFile = null;
+		String publicToken = tokenService.generateToken();
 
-        boolean objectUploaded = false;
+		String deletionSecret = tokenService.generateToken();
 
-        try {
+		String storageKey = UUID.randomUUID().toString();
 
-        
-            plaintextFile = Files.createTempFile(
-                    "dead-drop-",
-                    ".upload"
-            );
+		Path plaintextFile = null;
+		Path encryptedFile = null;
 
-           
-         
-            try (InputStream inputStream = file.getInputStream()) {
+		boolean objectUploaded = false;
 
-                Files.copy(
-                        inputStream,
-                        plaintextFile,
-                        StandardCopyOption.REPLACE_EXISTING
-                );
-            }
+		try {
 
-            long originalFileSize = Files.size(plaintextFile);
+			plaintextFile = Files.createTempFile("dead-drop-", ".upload");
 
-            if (originalFileSize <= 0) {
-                throw new IllegalArgumentException(
-                        "Uploaded file is empty"
-                );
-            }
+			try (InputStream inputStream = file.getInputStream()) {
 
-         
-            EncryptionResult encryptionResult =
-                    encryptionService.encrypt(
-                            plaintextFile,
-                            deadDropId
-                    );
+				Files.copy(inputStream, plaintextFile, StandardCopyOption.REPLACE_EXISTING);
+			}
 
-            if (encryptionResult == null
-                    || encryptionResult.getEncryptedFile() == null
-                    || encryptionResult.getEncryptedDek() == null
-                    || encryptionResult.getFileIv() == null) {
+			long originalFileSize = Files.size(plaintextFile);
 
-                throw new GeneralSecurityException(
-                        "Encryption did not return complete metadata"
-                );
-            }
+			if (originalFileSize <= 0) {
+				throw new IllegalArgumentException("Uploaded file is empty");
+			}
 
-            encryptedFile = encryptionResult.getEncryptedFile();
+			EncryptionResult encryptionResult = encryptionService.encrypt(plaintextFile, deadDropId);
 
-            if (!Files.isRegularFile(encryptedFile)) {
-                throw new IOException(
-                        "Encrypted temporary file does not exist"
-                );
-            }
+			if (encryptionResult == null || encryptionResult.getEncryptedFile() == null
+					|| encryptionResult.getEncryptedDek() == null || encryptionResult.getFileIv() == null) {
 
-            long encryptedFileSize = Files.size(encryptedFile);
+				throw new GeneralSecurityException("Encryption did not return complete metadata");
+			}
 
-            if (encryptedFileSize <= 0) {
-                throw new IOException(
-                        "Encrypted file is empty"
-                );
-            }
+			encryptedFile = encryptionResult.getEncryptedFile();
 
-       
-            try (InputStream encryptedInputStream =
-                         Files.newInputStream(encryptedFile)) {
+			if (!Files.isRegularFile(encryptedFile)) {
+				throw new IOException("Encrypted temporary file does not exist");
+			}
 
-                storage.upload(
-                        storageKey,
-                        
-                        encryptedFile
-                );
-            }
+			long encryptedFileSize = Files.size(encryptedFile);
 
-            objectUploaded = true;
+			if (encryptedFileSize <= 0) {
+				throw new IOException("Encrypted file is empty");
+			}
 
-          
-            DeadDropEntity entity = new DeadDropEntity();
+			try (InputStream encryptedInputStream = Files.newInputStream(encryptedFile)) {
 
-            entity.setId(deadDropId);
+				storage.upload(storageKey,
 
-            entity.setTokenHash(
-                    tokenService.hashToken(publicToken)
-            );
+						encryptedFile);
+			}
 
-            entity.setDeletionTokenHash(
-                    tokenService.hashToken(deletionSecret)
-            );
+			objectUploaded = true;
 
-            entity.setStorageKey(storageKey);
+			DeadDropEntity entity = new DeadDropEntity();
 
-            entity.setOriginalFilename(
-            		FileServiceHelper.sanitizeFilename(request.originalFilename())
-            );
+			entity.setId(deadDropId);
 
-            entity.setContentType(
-            		FileServiceHelper.sanitizeContentType(request.contentType())
-            );
+			entity.setTokenHash(tokenService.hashToken(publicToken));
 
-            // Size of the encrypted object in the bucket.
-            entity.setFileSize(encryptedFileSize);
+			entity.setDeletionTokenHash(tokenService.hashToken(deletionSecret));
 
-            // Size of the original plaintext file.
-            entity.setOriginalFileSize(originalFileSize);
+			entity.setStorageKey(storageKey);
 
-            // Wrapped DEK from OpenBao.
-            entity.setEncryptedDek(
-                    encryptionResult.getEncryptedDek()
-            );
+			entity.setOriginalFilename(FileServiceHelper.sanitizeFilename(request.originalFilename()));
 
-            // V3 nonce prefix.
-            entity.setFileIv(
-                    encryptionResult.getFileIv()
-            );
+			entity.setContentType(FileServiceHelper.sanitizeContentType(request.contentType()));
 
-            // Backend-controlled encryption format.
-            entity.setEncryptionVersion(ENCRYPTION_VERSION);
+			// Size of the encrypted object in the bucket.
+			entity.setFileSize(encryptedFileSize);
 
-         
-            Instant uploadedAt = Instant.now();
+			// Size of the original plaintext file.
+			entity.setOriginalFileSize(originalFileSize);
 
-            entity.setCreatedAt(uploadedAt);
+			// Wrapped DEK from OpenBao.
+			entity.setEncryptedDek(encryptionResult.getEncryptedDek());
 
-            entity.setExpiresAt(
-                    uploadedAt.plusSeconds(EXPIRATION_SECONDS)
-            );
+			// V3 nonce prefix.
+			entity.setFileIv(encryptionResult.getFileIv());
 
-            entity.setStatus(DeadDropStatus.ACTIVE);
+			// Backend-controlled encryption format.
+			entity.setEncryptionVersion(ENCRYPTION_VERSION);
 
-         
-            repository.saveAndFlush(entity);
+			Instant uploadedAt = Instant.now();
 
-     
-            String downloadUrl =
-                    publicBaseUrl + "/" + publicToken;
+			entity.setCreatedAt(uploadedAt);
 
-            return new DeadDropUploadResponse(
-                    downloadUrl,
-                    deletionSecret,
-                    entity.getCreatedAt(),
-                    entity.getExpiresAt()
-            );
+			entity.setExpiresAt(uploadedAt.plusSeconds(EXPIRATION_SECONDS));
 
-        } catch (IOException
-                | GeneralSecurityException
-                | RuntimeException exception) {
+			entity.setStatus(DeadDropStatus.ACTIVE);
 
-        
-            if (objectUploaded) {
+			repository.saveAndFlush(entity);
 
-                try {
+			String downloadUrl = publicBaseUrl + "/" + publicToken;
 
-                    storage.delete(storageKey);
+			return new DeadDropUploadResponse(downloadUrl, deletionSecret, entity.getCreatedAt(),
+					entity.getExpiresAt());
 
-                } catch (IOException | RuntimeException cleanupException) {
+		} catch (IOException | GeneralSecurityException | RuntimeException exception) {
 
-                    exception.addSuppressed(cleanupException);
+			if (objectUploaded) {
 
-                    LOGGER.log(
-                            Level.SEVERE,
-                            "Failed to clean up Dead Drop object after upload failure. "
-                                    + "Storage key: " + storageKey,
-                            cleanupException
-                    );
-                }
-            }
+				try {
 
-            throw exception;
+					storage.delete(storageKey);
 
-        } finally {
+				} catch (IOException | RuntimeException cleanupException) {
 
-           
-        	FileServiceHelper.deleteTemporaryFile(plaintextFile, LOGGER);
+					exception.addSuppressed(cleanupException);
 
-            if (encryptedFile != null
-                    && !encryptedFile.equals(plaintextFile)) {
+					LOGGER.log(Level.SEVERE,
+							"Failed to clean up Dead Drop object after upload failure. " + "Storage key: " + storageKey,
+							cleanupException);
+				}
+			}
 
-            	FileServiceHelper.deleteTemporaryFile(encryptedFile, LOGGER);
-            }
-        }
-    }
+			throw exception;
+
+		} finally {
+
+			FileServiceHelper.deleteTemporaryFile(plaintextFile, LOGGER);
+
+			if (encryptedFile != null && !encryptedFile.equals(plaintextFile)) {
+
+				FileServiceHelper.deleteTemporaryFile(encryptedFile, LOGGER);
+			}
+		}
+	}
 }
-
-    

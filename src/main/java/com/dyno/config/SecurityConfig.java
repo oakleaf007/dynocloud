@@ -183,7 +183,7 @@ public SecurityFilterChain webSecurityFilterChain(
         )
         .authorizeHttpRequests(auth ->
             auth
-            .requestMatchers("/", "/web/login","/admin","/admin/login","/admin/index.html").permitAll()
+            .requestMatchers("/","/**", "/web/login","/admin","/admin/login","/admin/index.html").permitAll()
             .requestMatchers("/admin/dashboard")
             .hasRole("ADMIN")
             .anyRequest().authenticated()

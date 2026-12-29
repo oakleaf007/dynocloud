@@ -26,13 +26,14 @@ It provides secure user authentication, file management, object storage integrat
 - DynoCloud SSR HTML added.
 - DynoCloud admin HTML added.
 - Rate limiter added.
-- Seekable 
+- Seek-able player.
 
 ## Note
 
 - Separate controllers (webController folder) to handle SSR frontend request and HTML rendering.
 - Check the property files(including prod) for required env variables.
-- Currently native browser view by streaming the deccrypted temp file.
+- Currently native browser view by streaming the decrypted temp file.
+- Changed the dead-drops base URL to build dynamically from the request, though the variable remains in the properties file since dead-drop will eventually be separated from this project.
 
 ### External Dependencies
 

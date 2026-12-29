@@ -1,6 +1,7 @@
 package com.dyno.config;
 
 import java.net.URI;
+import java.time.Duration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -10,6 +11,7 @@ import jakarta.annotation.PostConstruct;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.http.apache.ApacheHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
@@ -30,8 +32,9 @@ public class S3Config {
 	@Value("${garage.secret-key}")
 	private String secretKey;
 	
+	
 	@Bean
-	public S3Client garageS3Client() {
+	S3Client garageS3Client() {
 		AwsBasicCredentials credentials=
 				AwsBasicCredentials.create(
 						accessKey,
@@ -44,6 +47,7 @@ public class S3Config {
 								.build();
 		
 		return S3Client.builder()
+				
 				.endpointOverride(URI.create(endpoint))
 				.region(Region.of(region))
 				.credentialsProvider(
@@ -51,14 +55,15 @@ public class S3Config {
 						)
 				.serviceConfiguration(s3Configuration)
 				.requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
-				.build();
+				.build()
+				;
 		
 		
 	}
 	
 
 	@Bean
-	public S3Presigner garageS3Presigner() {
+	S3Presigner garageS3Presigner() {
 		System.out.println("========== GARAGE S3 PRESIGNER CREATED ==========");
 		AwsBasicCredentials credentials = 
 				AwsBasicCredentials.create(accessKey, secretKey);
