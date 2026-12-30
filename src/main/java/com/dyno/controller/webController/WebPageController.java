@@ -22,107 +22,91 @@ public class WebPageController {
     private final FileService fileService;
     private final StorageCheck storageCheck;
 
-    public WebPageController(
-            FileService fileService,
-            StorageCheck storageCheck) {
+    public WebPageController(FileService fileService, StorageCheck storageCheck) {
 
         this.fileService = fileService;
-		this.storageCheck = storageCheck;
-       
+        this.storageCheck = storageCheck;
+
     }
 
- 
-    @GetMapping(
-    	    value = "/dashboard",
-    	    produces = MediaType.TEXT_HTML_VALUE
-    	)
-    	@ResponseBody
-    	public ResponseEntity<String> dashboard(
-    	        Authentication authentication,
-    	        HttpServletRequest request) {
+    @GetMapping(value = "/dashboard", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> dashboard(Authentication authentication, HttpServletRequest request) {
 
-    	    String username = authentication.getName();
+        String username = authentication.getName();
 
-    	    long fileCount = fileService.countUserFiles(username);
-    	    
-    	    String csrf= csrfField(request);
-    	    
-    	    StorageInfo info = storageCheck.checkAvailableStorage(authentication);
-    	    
-    	    
-    	    
-    	    String html = """
-    	            <!DOCTYPE html>
-    	            <html lang="en">
-    	            <head>
-    	                <meta charset="UTF-8">
-    	                <meta name="viewport"
-    	                      content="width=device-width, initial-scale=1.0">
-    	                <title>DynoCloud - Dashboard</title>
-    	                %s
-    	                
-    	                <style> 
-    	                .button {
-						    display: inline-block;
-						    padding: 10px 20px;
-						    background: #183a63;
-						    color: white;
-						    text-decoration: none;
-						    border: 1px solid #102945;
-						}
-						
-						.button:hover {
-						    background: #102945;
-						}
-    	                </style>
-    	            </head>
-    	            <body>
+        long fileCount = fileService.countUserFiles(username);
 
-    	                <header>
-    	                    <div class="logo">DynoCloud</div>
+        String csrf = csrfField(request);
 
-    	                    <form action="/web/logout" method="post">
-    	                    %s
-    	                        <button type="submit">Logout</button>
-    	                    </form>
-    	                </header>
+        StorageInfo info = storageCheck.checkAvailableStorage(authentication);
 
-    	                <main>
-    	                    <h1>Dashboard</h1>
-    	                    <p>Welcome, %s.</p>
-    	                    <p>Storage available: %.2f / %.2f    </p>
+        String html = """
+                           <!DOCTYPE html>
+                           <html lang="en">
+                           <head>
+                               <meta charset="UTF-8">
+                               <meta name="viewport"
+                                     content="width=device-width, initial-scale=1.0">
+                               <title>DynoCloud - Dashboard</title>
+                               %s
 
-    	                    <div class="section">
-    	                        <h2>My Files</h2>
-    	                        <p class="count">%d files</p>
-    	                        <p>Upload, manage and access your stored files.</p>
+                               <style>
+                               .button {
+                    display: inline-block;
+                    padding: 10px 20px;
+                    background: #183a63;
+                    color: white;
+                    text-decoration: none;
+                    border: 1px solid #102945;
+                }
 
-    	                        <a class="button" href="/files">My Files</a>
-    	                    </div>
-    	    		   		
-					    <div class="section">
-					        <h2>Dead Drop</h2>
-					        <p>Share files using Dead Drop (no login needed).File lasts for 24H only.</p>
-					        <a class="button" href="/dead-drop">Open Dead Drop</a>
-					    </div>
-    	                </main>
+                .button:hover {
+                    background: #102945;
+                }
+                               </style>
+                           </head>
+                           <body>
 
-    	                <footer>&copy; 2026 DynoCloud.</footer>
+                               <header>
+                                   <div class="logo">DynoCloud</div>
 
-    	            </body>
-    	            </html>
-    	            """.formatted(
-    	                CSS,
-    	                csrf,
-    	                escape(username),
-    	                info.availableStorage(),
-    	                info.totalStorage(),
-    	                fileCount
-    	            );
+                                   <form action="/web/logout" method="post">
+                                   %s
+                                       <button type="submit">Logout</button>
+                                   </form>
+                               </header>
 
-    	    return htmlResponse(html);
-    	}
-   
+                               <main>
+                                   <h1>Dashboard</h1>
+                                   <p>Welcome, %s.</p>
+                                   <p>Storage available: %.2f / %.2f    </p>
+
+                                   <div class="section">
+                                       <h2>My Files</h2>
+                                       <p class="count">%d files</p>
+                                       <p>Upload, manage and access your stored files.</p>
+
+                                       <a class="button" href="/files">My Files</a>
+                                   </div>
+
+                   <div class="section">
+                       <h2>Dead Drop</h2>
+                       <p>Share files using Dead Drop (no login needed).File lasts for 24H only.</p>
+                       <a class="button" href="/dead-drop">Open Dead Drop</a>
+                   </div>
+                               </main>
+
+                               <footer>&copy; 2026 DynoCloud.</footer>
+
+                           </body>
+                           </html>
+                           """.formatted(CSS, csrf, escape(username), info.availableStorage(), info.totalStorage(),
+                fileCount);
+
+        return htmlResponse(html);
+    }
+
     private static final String CSS = """
             <style>
                 body {
@@ -257,33 +241,22 @@ public class WebPageController {
             </style>
             """;
 
-
     private String csrfField(HttpServletRequest request) {
 
         CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
 
         if (token == null) {
-            token = (CsrfToken) request.getAttribute(
-                    CsrfToken.class.getName()
-            );
+            token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
         }
 
         if (token == null) {
-            throw new IllegalStateException(
-                    "CSRF token missing. URI: " + request.getRequestURI()
-            );
+            throw new IllegalStateException("CSRF token missing. URI: " + request.getRequestURI());
         }
 
         return """
                 <input type="hidden" name="%s" value="%s">
-                """.formatted(
-                    escape(token.getParameterName()),
-                    escape(token.getToken())
-                );
+                """.formatted(escape(token.getParameterName()), escape(token.getToken()));
     }
-
-   
-
 
     private String escape(String value) {
 
@@ -294,13 +267,9 @@ public class WebPageController {
         return org.springframework.web.util.HtmlUtils.htmlEscape(value);
     }
 
-    
-
     private ResponseEntity<String> htmlResponse(String html) {
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.TEXT_HTML)
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(html);
     }
 

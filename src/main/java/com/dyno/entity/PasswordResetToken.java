@@ -28,10 +28,7 @@ public class PasswordResetToken {
     private boolean used;
     protected PasswordResetToken() {
     }
-    public PasswordResetToken(
-            User user,
-            String tokenHash,
-            Instant expiresAt) {
+    public PasswordResetToken(User user, String tokenHash, Instant expiresAt) {
 
         this.user = user;
         this.tokenHash = tokenHash;
@@ -39,27 +36,26 @@ public class PasswordResetToken {
         this.used = false;
     }
     public void markAsUsed() {
-	    this.used = true;
-	}
-	public UUID getId() {
-		return id;
-	}
+        this.used = true;
+    }
+    public UUID getId() {
+        return id;
+    }
 
-	public User getUser() {
-		return user;
-	}
+    public User getUser() {
+        return user;
+    }
 
-	public String getTokenHash() {
-		return tokenHash;
-	}
+    public String getTokenHash() {
+        return tokenHash;
+    }
 
-	public Instant getExpiresAt() {
-		return expiresAt;
-	}
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
 
-	public boolean isUsed() {
-		return used;
-	}
-	
-    
+    public boolean isUsed() {
+        return used;
+    }
+
 }

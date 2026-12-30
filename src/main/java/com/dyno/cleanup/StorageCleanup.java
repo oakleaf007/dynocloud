@@ -13,117 +13,108 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="storage_cleanup_task")
+@Table(name = "storage_cleanup_task")
 public class StorageCleanup {
-	
-	@Id
-	@GeneratedValue(strategy=GenerationType.UUID)
-	private UUID id;
-	
-	@Column(nullable = false)
-	private String objectKey;
-	
-	@Enumerated(EnumType.STRING)
-	@Column(nullable= false)
-	private CleanupStatus status;
-	
-	
-	@Column(nullable=false)
-	private boolean quotaFinalized;
-	
-	@Column(nullable =false)
-	private UUID userId;
-	
-	@Column(nullable =false)
-	private long fileSize;
-	
-	@Column(nullable= false)
-	private int attempt;
-	
-	@Column(nullable=false)
-	private Instant nextRetryAt;
-	
-	@Column(nullable= false)
-	private Instant createdAt;
 
-	public UUID getId() {
-		return id;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-	public void setId(UUID id) {
-		this.id = id;
-	}
-	
-	public UUID getUserId() {
-		return userId;
-	}
+    @Column(nullable = false)
+    private String objectKey;
 
-	public void setUserId(UUID userId) {
-		this.userId = userId;
-	}
-	
-	
-	
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CleanupStatus status;
 
-	public long getFileSize() {
-		return fileSize;
-	}
+    @Column(nullable = false)
+    private boolean quotaFinalized;
 
-	public void setFileSize(long fileSize) {
-		this.fileSize = fileSize;
-	}
+    @Column(nullable = false)
+    private UUID userId;
 
-	public String getObjectKey() {
-		return objectKey;
-	}
+    @Column(nullable = false)
+    private long fileSize;
 
-	public void setObjectKey(String objectKey) {
-		this.objectKey = objectKey;
-	}
+    @Column(nullable = false)
+    private int attempt;
 
-	public CleanupStatus getStatus() {
-		return status;
-	}
+    @Column(nullable = false)
+    private Instant nextRetryAt;
 
-	public void setStatus(CleanupStatus status) {
-		this.status = status;
-	}
-	public boolean isQuotaFinalized() {
-		return quotaFinalized;
-	}
+    @Column(nullable = false)
+    private Instant createdAt;
 
+    public UUID getId() {
+        return id;
+    }
 
-	public void setQuotaFinalized(boolean quotaFinalized) {
-		this.quotaFinalized = quotaFinalized;
-	}
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-	public int getAttempt() {
-		return attempt;
-	}
+    public UUID getUserId() {
+        return userId;
+    }
 
-	public void setAttempt(int attempt) {
-		this.attempt = attempt;
-	}
+    public void setUserId(UUID userId) {
+        this.userId = userId;
+    }
 
-	public Instant getNextRetryAt() {
-		return nextRetryAt;
-	}
+    public long getFileSize() {
+        return fileSize;
+    }
 
-	public void setNextRetryAt(Instant nextRetryAt) {
-		this.nextRetryAt = nextRetryAt;
-	}
+    public void setFileSize(long fileSize) {
+        this.fileSize = fileSize;
+    }
 
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
+    public String getObjectKey() {
+        return objectKey;
+    }
 
-	public void setCreatedAt(Instant createdAt) {
-		this.createdAt = createdAt;
-	}
-	
-	
-	
+    public void setObjectKey(String objectKey) {
+        this.objectKey = objectKey;
+    }
 
-	
-	
+    public CleanupStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CleanupStatus status) {
+        this.status = status;
+    }
+
+    public boolean isQuotaFinalized() {
+        return quotaFinalized;
+    }
+
+    public void setQuotaFinalized(boolean quotaFinalized) {
+        this.quotaFinalized = quotaFinalized;
+    }
+
+    public int getAttempt() {
+        return attempt;
+    }
+
+    public void setAttempt(int attempt) {
+        this.attempt = attempt;
+    }
+
+    public Instant getNextRetryAt() {
+        return nextRetryAt;
+    }
+
+    public void setNextRetryAt(Instant nextRetryAt) {
+        this.nextRetryAt = nextRetryAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
+
 }

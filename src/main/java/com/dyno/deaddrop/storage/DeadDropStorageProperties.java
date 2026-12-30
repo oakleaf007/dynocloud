@@ -9,7 +9,7 @@ public class DeadDropStorageProperties {
     private String provider;
     private String bucket;
     private String endpoint;
-    private String region ;
+    private String region;
     private String accessKey;
     private String secretKey;
 

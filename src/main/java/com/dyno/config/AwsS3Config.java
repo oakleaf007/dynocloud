@@ -23,29 +23,22 @@ public class AwsS3Config {
     }
 
     @Bean
-    public S3Client awsS3Client(
-            DefaultCredentialsProvider credentialsProvider) {
+    public S3Client awsS3Client(DefaultCredentialsProvider credentialsProvider) {
 
-        return S3Client.builder()
-                .region(Region.of(region))
-                .credentialsProvider(credentialsProvider)
-                .build();
+        return S3Client.builder().region(Region.of(region)).credentialsProvider(credentialsProvider).build();
     }
 
     @Bean
     public S3Presigner awsS3Presigner(
-    		
-            DefaultCredentialsProvider credentialsProvider) {
-    	System.out.println("========== AWS S3 PRESIGNER CREATED ==========");
 
-        return S3Presigner.builder()
-                .region(Region.of(region))
-                .credentialsProvider(credentialsProvider)
-                .build();
+            DefaultCredentialsProvider credentialsProvider) {
+        System.out.println("========== AWS S3 PRESIGNER CREATED ==========");
+
+        return S3Presigner.builder().region(Region.of(region)).credentialsProvider(credentialsProvider).build();
     }
-    
+
     @PostConstruct
     public void configLoaded() {
-	    System.out.println("========== S3 CONFIG LOADED ==========");
-	}
+        System.out.println("========== S3 CONFIG LOADED ==========");
+    }
 }

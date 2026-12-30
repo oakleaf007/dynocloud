@@ -1,6 +1,5 @@
 package com.dyno.dto;
 
-public record RecoveryVerifyRes(
-		String message) {
+public record RecoveryVerifyRes(String message) {
 
 }

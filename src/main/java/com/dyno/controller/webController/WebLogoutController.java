@@ -16,28 +16,18 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller
 public class WebLogoutController {
 
-    private final SecurityContextLogoutHandler logoutHandler =
-            new SecurityContextLogoutHandler();
+    private final SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
 
     @PostMapping("/web/logout")
-    public ResponseEntity<Void> logout(
-            HttpServletRequest request,
-            HttpServletResponse response,
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) {
 
         logoutHandler.logout(request, response, authentication);
 
-        ResponseCookie expiredCookie = ResponseCookie.from("JSESSIONID", "")
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(0)
-                .build();
+        ResponseCookie expiredCookie = ResponseCookie.from("JSESSIONID", "").httpOnly(true).secure(true).path("/")
+                .maxAge(0).build();
 
-        return ResponseEntity
-                .status(HttpStatus.FOUND)
-                .header(HttpHeaders.LOCATION, "/")
-                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString())
-                .build();
+        return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, "/")
+                .header(HttpHeaders.SET_COOKIE, expiredCookie.toString()).build();
     }
 }

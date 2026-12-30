@@ -14,18 +14,14 @@ import com.dyno.dto.DownloadTicket;
 
 import jakarta.persistence.LockModeType;
 
-public interface DownloadTicketRepository
-        extends JpaRepository<DownloadTicket, UUID> {
+public interface DownloadTicketRepository extends JpaRepository<DownloadTicket, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        SELECT t FROM DownloadTicket t
-        WHERE t.tokenHash = :hash
-        AND t.used = false
-        AND t.expiresAt > :now
-    """)
-    Optional<DownloadTicket> findValidTicket(
-            @Param("hash") String hash,
-            @Param("now") Instant now
-    );
+                SELECT t FROM DownloadTicket t
+                WHERE t.tokenHash = :hash
+                AND t.used = false
+                AND t.expiresAt > :now
+            """)
+    Optional<DownloadTicket> findValidTicket(@Param("hash") String hash, @Param("now") Instant now);
 }

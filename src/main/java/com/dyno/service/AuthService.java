@@ -5,7 +5,7 @@ import com.dyno.dto.LoginResponse;
 import com.dyno.dto.RegisterReq;
 import com.dyno.dto.RegisterRes;
 
-public interface AuthService{
-	RegisterRes register(RegisterReq request);
-	LoginResponse login(LoginReq request);
+public interface AuthService {
+    RegisterRes register(RegisterReq request);
+    LoginResponse login(LoginReq request);
 }

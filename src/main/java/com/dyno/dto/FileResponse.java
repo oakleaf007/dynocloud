@@ -6,114 +6,104 @@ import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 
 public class FileResponse {
-	
-	@NotBlank
+
+    @NotBlank
     UUID id;
-    
-	@NotBlank
+
+    @NotBlank
     String originalName;
-	
-	@NotBlank
+
+    @NotBlank
     String objectKey;
-	
-	@NotBlank
+
+    @NotBlank
     String contentType;
-	
-	
-	@NotBlank
+
+    @NotBlank
     long sizeBytes;
-    
-	@NotBlank
+
+    @NotBlank
     Instant createdAt;
-	
-	@NotBlank
-	UUID ownerId;
-	
-	
 
-	
-    
-	public FileResponse(@NotBlank UUID id, @NotBlank String originalName, @NotBlank String objectKey,
-			@NotBlank String contentType, @NotBlank long sizeBytes, @NotBlank Instant createdAt, UUID ownerId) {
-		super();
-		this.id = id;
-		this.originalName = originalName;
-		this.objectKey = objectKey;
-		this.contentType = contentType;
-		this.sizeBytes = sizeBytes;
-		this.createdAt = createdAt;
-		this.ownerId = ownerId;
-	}
+    @NotBlank
+    UUID ownerId;
 
-	
+    public FileResponse(@NotBlank UUID id, @NotBlank String originalName, @NotBlank String objectKey,
+            @NotBlank String contentType, @NotBlank long sizeBytes, @NotBlank Instant createdAt, UUID ownerId) {
+        super();
+        this.id = id;
+        this.originalName = originalName;
+        this.objectKey = objectKey;
+        this.contentType = contentType;
+        this.sizeBytes = sizeBytes;
+        this.createdAt = createdAt;
+        this.ownerId = ownerId;
+    }
 
-	public FileResponse(@NotBlank UUID id, @NotBlank String originalName, @NotBlank String contentType,
-			@NotBlank long sizeBytes, @NotBlank Instant createdAt) {
-		super();
-		this.id = id;
-		this.originalName = originalName;
-		this.contentType = contentType;
-		this.sizeBytes = sizeBytes;
-		this.createdAt = createdAt;
-	}
+    public FileResponse(@NotBlank UUID id, @NotBlank String originalName, @NotBlank String contentType,
+            @NotBlank long sizeBytes, @NotBlank Instant createdAt) {
+        super();
+        this.id = id;
+        this.originalName = originalName;
+        this.contentType = contentType;
+        this.sizeBytes = sizeBytes;
+        this.createdAt = createdAt;
+    }
 
+    public UUID getId() {
+        return id;
+    }
 
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-	public UUID getId() {
-		return id;
-	}
+    public String getOriginalName() {
+        return originalName;
+    }
 
-	public void setId(UUID id) {
-		this.id = id;
-	}
+    public void setOriginalName(String originalName) {
+        this.originalName = originalName;
+    }
 
-	public String getOriginalName() {
-		return originalName;
-	}
+    public String getObjectKey() {
+        return objectKey;
+    }
 
-	public void setOriginalName(String originalName) {
-		this.originalName = originalName;
-	}
+    public void setObjectKey(String objectKey) {
+        this.objectKey = objectKey;
+    }
 
-	public String getObjectKey() {
-		return objectKey;
-	}
+    public String getContentType() {
+        return contentType;
+    }
 
-	public void setObjectKey(String objectKey) {
-		this.objectKey = objectKey;
-	}
+    public void setContentType(String contentType) {
+        this.contentType = contentType;
+    }
 
-	public String getContentType() {
-		return contentType;
-	}
+    public long getSizeBytes() {
+        return sizeBytes;
+    }
 
-	public void setContentType(String contentType) {
-		this.contentType = contentType;
-	}
+    public void setSizeBytes(long sizeBytes) {
+        this.sizeBytes = sizeBytes;
+    }
 
-	public long getSizeBytes() {
-		return sizeBytes;
-	}
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 
-	public void setSizeBytes(long sizeBytes) {
-		this.sizeBytes = sizeBytes;
-	}
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
+    public UUID getOwnerId() {
+        return ownerId;
+    }
 
-	public void setCreatedAt(Instant createdAt) {
-		this.createdAt = createdAt;
-	}
+    public void setOwnerId(UUID ownerId) {
+        this.ownerId = ownerId;
+    }
 
-	public UUID getOwnerId() {
-		return ownerId;
-	}
-
-	public void setOwnerId(UUID ownerId) {
-		this.ownerId = ownerId;
-	}
-
-	
 }

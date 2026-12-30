@@ -7,9 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.dyno.entity.Storage;
 
-public interface StorageAccountRepo extends JpaRepository<Storage, UUID>{
-	
-	Optional<Storage> findByUserId(UUID userId);
+public interface StorageAccountRepo extends JpaRepository<Storage, UUID> {
 
-	
+    Optional<Storage> findByUserId(UUID userId);
+
 }

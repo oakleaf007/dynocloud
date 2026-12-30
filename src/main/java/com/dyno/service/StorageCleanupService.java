@@ -1,5 +1,5 @@
 package com.dyno.service;
 
 public interface StorageCleanupService {
-  void cleanupTask();
+    void cleanupTask();
 }

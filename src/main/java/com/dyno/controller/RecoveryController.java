@@ -18,36 +18,28 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class RecoveryController {
-	private final RecoveryVerifyService recoveryVerifyService;
-	private final PasswordRecoveryService recoveryService;
+    private final RecoveryVerifyService recoveryVerifyService;
+    private final PasswordRecoveryService recoveryService;
 
-	public RecoveryController(RecoveryVerifyService recoveryVerifyService, PasswordRecoveryService recoveryService) {
-		super();
-		this.recoveryVerifyService = recoveryVerifyService;
-		this.recoveryService = recoveryService;
-	}
+    public RecoveryController(RecoveryVerifyService recoveryVerifyService, PasswordRecoveryService recoveryService) {
+        super();
+        this.recoveryVerifyService = recoveryVerifyService;
+        this.recoveryService = recoveryService;
+    }
 
+    @PostMapping("/recovery/verify")
+    public ResponseEntity<?> recoveryVerify(@RequestBody RecoveryVerifyReq request) {
 
-	@PostMapping("/recovery/verify")
-	public ResponseEntity<?> recoveryVerify(
-	        @RequestBody RecoveryVerifyReq request) {
+        String resetToken = recoveryVerifyService.recoveryVerify(request);
 
-	    String resetToken =
-	            recoveryVerifyService.recoveryVerify(request);
+        return ResponseEntity.ok(Map.of("resetToken", resetToken));
+    }
 
-	    return ResponseEntity.ok(
-	            Map.of("resetToken", resetToken)
-	    );
-	}
-	
-	@PostMapping("/reset-password")
-	public ResponseEntity<?> resetPassword(
-	        @Valid @RequestBody PasswordResetReq request) {
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody PasswordResetReq request) {
 
-	    recoveryService.resetPassword(request);
+        recoveryService.resetPassword(request);
 
-	    return ResponseEntity.ok(
-	            Map.of("message", "Password reset successful")
-	    );
-	}
+        return ResponseEntity.ok(Map.of("message", "Password reset successful"));
+    }
 }

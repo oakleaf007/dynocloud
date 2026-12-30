@@ -25,15 +25,13 @@ public class RecoveryPhraseServiceImpl implements RecoveryPhraseService {
 
     public RecoveryPhraseServiceImpl() throws IOException {
 
-        try (var stream = getClass()
-                .getResourceAsStream("/bip39-english.txt")) {
+        try (var stream = getClass().getResourceAsStream("/bip39-english.txt")) {
 
             if (stream == null) {
                 throw new IllegalStateException("Wordlist not found");
             }
 
-            try (var reader = new BufferedReader(
-                    new InputStreamReader(stream))) {
+            try (var reader = new BufferedReader(new InputStreamReader(stream))) {
 
                 words = reader.lines().toList();
             }
@@ -51,20 +49,16 @@ public class RecoveryPhraseServiceImpl implements RecoveryPhraseService {
 
         return String.join(" ", phrase);
     }
-    
+
     public String normalize(String phrase) {
 
         if (phrase == null || phrase.isBlank()) {
-            throw new IllegalArgumentException(
-                "Recovery phrase cannot be empty"
-            );
+            throw new IllegalArgumentException("Recovery phrase cannot be empty");
         }
 
-        return phrase.trim()
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("\\s+", " ");
+        return phrase.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
     }
-    
+
     public String toSha256Base64(String normalizedPhrase) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

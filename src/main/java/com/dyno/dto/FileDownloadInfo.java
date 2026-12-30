@@ -12,14 +12,8 @@ public class FileDownloadInfo {
     private final String encryptedDek;
     private final byte[] fileIv;
 
-    public FileDownloadInfo(
-            UUID fileId,
-            String objectKey,
-            String fileName,
-            String contentType,
-            long size,
-            String encryptedDek,
-            byte[] fileIv) {
+    public FileDownloadInfo(UUID fileId, String objectKey, String fileName, String contentType, long size,
+            String encryptedDek, byte[] fileIv) {
 
         this.fileId = fileId;
         this.objectKey = objectKey;

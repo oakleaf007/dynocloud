@@ -12,76 +12,64 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="storage")
+@Table(name = "storage")
 public class Storage {
-	
-	@Id
-	@GeneratedValue(strategy= GenerationType.UUID)
-	private UUID id;
-	
-	@OneToOne
-	@JoinColumn(name="user_id", nullable = false, unique=true)
-	private User user;
-	
-	@Column(nullable=false)
-	private long quotaBytes;
-	
-	
-	@Column(nullable=false)
-	private long usedBytes=0L;
-	
-	@Column(nullable=false)
-	private long reserveByte=0L;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
 
-	public UUID getId() {
-		return id;
-	}
+    @Column(nullable = false)
+    private long quotaBytes;
 
+    @Column(nullable = false)
+    private long usedBytes = 0L;
 
-	public void setId(UUID id) {
-		this.id = id;
-	}
+    @Column(nullable = false)
+    private long reserveByte = 0L;
 
+    public UUID getId() {
+        return id;
+    }
 
-	public User getUser() {
-		return user;
-	}
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
+    public User getUser() {
+        return user;
+    }
 
-	public void setUser(User user) {
-		this.user = user;
-	}
+    public void setUser(User user) {
+        this.user = user;
+    }
 
+    public long getQuotaBytes() {
+        return quotaBytes;
+    }
 
-	public long getQuotaBytes() {
-		return quotaBytes;
-	}
+    public void setQuotaBytes(long quotaBytes) {
+        this.quotaBytes = quotaBytes;
+    }
 
+    public long getUsedBytes() {
+        return usedBytes;
+    }
 
-	public void setQuotaBytes(long quotaBytes) {
-		this.quotaBytes = quotaBytes;
-	}
+    public void setUsedBytes(long usedBytes) {
+        this.usedBytes = usedBytes;
+    }
 
+    public long getReserveByte() {
+        return reserveByte;
+    }
 
-	public long getUsedBytes() {
-		return usedBytes;
-	}
-
-
-	public void setUsedBytes(long usedBytes) {
-		this.usedBytes = usedBytes;
-	}
-	
-
-	public long getReserveByte() {
-		return reserveByte;
-	}
-
-
-	public void setReserveByte(long reserveByte) {
-		this.reserveByte = reserveByte;
-	}
+    public void setReserveByte(long reserveByte) {
+        this.reserveByte = reserveByte;
+    }
 
 }

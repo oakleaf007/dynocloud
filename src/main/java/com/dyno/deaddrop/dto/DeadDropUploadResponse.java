@@ -12,4 +12,5 @@ public record DeadDropUploadResponse(
 
         Instant expiresAt
 
-) {}
+) {
+}

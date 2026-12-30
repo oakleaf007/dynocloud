@@ -6,16 +6,9 @@ import java.nio.file.Path;
 
 public interface DeadDropObjectStorage {
 
-    void upload(
-        String storageKey,
-        Path file
-    ) throws IOException;
+    void upload(String storageKey, Path file) throws IOException;
 
-    InputStream download(
-        String storageKey
-    ) throws IOException;
+    InputStream download(String storageKey) throws IOException;
 
-    void delete(
-        String storageKey
-    ) throws IOException;
+    void delete(String storageKey) throws IOException;
 }

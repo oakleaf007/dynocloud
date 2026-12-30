@@ -13,23 +13,21 @@ import com.dyno.service.UserService;
 @RequestMapping("/api/v1/users")
 public class UserController {
 
-	private final UserService userService;
-	public UserController(UserService userService) {
-		super();
-		this.userService = userService;
-	}
-	
-	
-	@GetMapping("/me")
-	public ResponseEntity<UserResponse> getCurrentUser(
-				Authentication authentication){
-			
-		String username = authentication.getName();
-		
-		UserResponse  response = userService.getCurrentUser(username);
-		
-		
-		return ResponseEntity.ok(response);
-	}
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        super();
+        this.userService = userService;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(Authentication authentication) {
+
+        String username = authentication.getName();
+
+        UserResponse response = userService.getCurrentUser(username);
+
+        return ResponseEntity.ok(response);
+    }
 
 }

@@ -7,7 +7,7 @@ import com.dyno.dto.admin.UserInfoDTO;
 public interface AdminServices {
 
     StorageOverviewDTO getGlobalStorageOverview();
-    
+
     UserInfoDTO getAllUsers();
 
 }

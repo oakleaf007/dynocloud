@@ -12,23 +12,19 @@ import com.dyno.service.AdminServices;
 @RestController
 @RequestMapping("/api/v1/admin/storage")
 public class AdminController {
-	private final  AdminServices storageAnalyticsService;
+    private final AdminServices storageAnalyticsService;
 
-	public AdminController(AdminServices storageAnalyticsService) {
-		super();
-		this.storageAnalyticsService = storageAnalyticsService;
-	}
-	
-	@GetMapping("/overview")
-    public ResponseEntity<StorageOverviewDTO> storageOverview(){
-    	
-		StorageOverviewDTO res = storageAnalyticsService.getGlobalStorageOverview();
-		
-		return ResponseEntity
-				.status(HttpStatus.OK)
-				.body(res);
+    public AdminController(AdminServices storageAnalyticsService) {
+        super();
+        this.storageAnalyticsService = storageAnalyticsService;
     }
-        
-        
-    
+
+    @GetMapping("/overview")
+    public ResponseEntity<StorageOverviewDTO> storageOverview() {
+
+        StorageOverviewDTO res = storageAnalyticsService.getGlobalStorageOverview();
+
+        return ResponseEntity.status(HttpStatus.OK).body(res);
+    }
+
 }

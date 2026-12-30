@@ -8,9 +8,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class DynoCloudApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(DynoCloudApplication.class, args);
-	}
-	
-	
+    public static void main(String[] args) {
+        SpringApplication.run(DynoCloudApplication.class, args);
+    }
+
 }

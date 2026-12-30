@@ -12,24 +12,20 @@ import io.github.bucket4j.Bucket;
 @Service
 public class RateLimitService {
 
-	private final ConcurrentMap<String, Bucket> buckets
-						= new ConcurrentHashMap<>();
-	public boolean allowRequest(String key) {
-//		retrieve it if exist else create new bucket for this IP
-		
-		Bucket bucket = buckets.computeIfAbsent(key, k-> createBucket());
-		
-		return bucket.tryConsume(1);
-	}
-	
-	private Bucket createBucket() {
-//		configuring limit
-		Bandwidth limit = Bandwidth.builder()
-					.capacity(5)
-					.refillGreedy(5, Duration.ofMinutes(1))
-					.build();
-		
-		return Bucket.builder().addLimit(limit).build();
-	}
-	
+    private final ConcurrentMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+    public boolean allowRequest(String key) {
+        // retrieve it if exist else create new bucket for this IP
+
+        Bucket bucket = buckets.computeIfAbsent(key, k -> createBucket());
+
+        return bucket.tryConsume(1);
+    }
+
+    private Bucket createBucket() {
+        // configuring limit
+        Bandwidth limit = Bandwidth.builder().capacity(5).refillGreedy(5, Duration.ofMinutes(1)).build();
+
+        return Bucket.builder().addLimit(limit).build();
+    }
+
 }

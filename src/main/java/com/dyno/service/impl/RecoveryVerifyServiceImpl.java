@@ -16,64 +16,53 @@ import com.dyno.repository.UserRepository;
 import com.dyno.service.RecoveryVerifyService;
 
 @Service
-public class RecoveryVerifyServiceImpl implements RecoveryVerifyService{
-	
-	private final UserRepository userRepository;
-	private final PasswordEncoder recoveryEncoder;
-	private final RecoveryPhraseServiceImpl recoveryPhraseService;
-	private final PasswordResetTokenService resetTokenService;
-	private final PasswordResetTokenRepository resetTokenRepository;
-	public RecoveryVerifyServiceImpl(UserRepository userRepository, PasswordEncoder recoveryEncoder, RecoveryPhraseServiceImpl recoveryPhraseService, PasswordResetTokenService resetTokenService, PasswordResetTokenRepository resetTokenRepository) {
-		super();
-		this.userRepository = userRepository;
-		this.recoveryEncoder = recoveryEncoder;
-		this.recoveryPhraseService = recoveryPhraseService;
-		this.resetTokenService = resetTokenService;
-		this.resetTokenRepository = resetTokenRepository;
-		
-	}
+public class RecoveryVerifyServiceImpl implements RecoveryVerifyService {
 
+    private final UserRepository userRepository;
+    private final PasswordEncoder recoveryEncoder;
+    private final RecoveryPhraseServiceImpl recoveryPhraseService;
+    private final PasswordResetTokenService resetTokenService;
+    private final PasswordResetTokenRepository resetTokenRepository;
+    public RecoveryVerifyServiceImpl(UserRepository userRepository, PasswordEncoder recoveryEncoder,
+            RecoveryPhraseServiceImpl recoveryPhraseService, PasswordResetTokenService resetTokenService,
+            PasswordResetTokenRepository resetTokenRepository) {
+        super();
+        this.userRepository = userRepository;
+        this.recoveryEncoder = recoveryEncoder;
+        this.recoveryPhraseService = recoveryPhraseService;
+        this.resetTokenService = resetTokenService;
+        this.resetTokenRepository = resetTokenRepository;
 
-	@Override
-	@Transactional
-	public String recoveryVerify(RecoveryVerifyReq request) {
-		User user = userRepository
-			    .findByUsername(request.username())
-			    .orElseThrow(() ->
-			        new BadCredentialsException("Invalid credentials"));
-		 String normalized = recoveryPhraseService.normalize(request.recoveryPhrase());
-		    String sha256Input = recoveryPhraseService.toSha256Base64(normalized);
-			boolean valid = recoveryEncoder.matches(
-			   sha256Input,
-			    user.getRecoveryPhraseHash()
-			);
+    }
 
-			if (!valid) {
-			    throw new BadCredentialsException("Invalid credentials");
-			}
-			
-			 String resetToken = resetTokenService.generateResetToken();
-			 
-			 String tokenHash =resetTokenService.hashResetToken(resetToken);
+    @Override
+    @Transactional
+    public String recoveryVerify(RecoveryVerifyReq request) {
+        User user = userRepository.findByUsername(request.username())
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
+        String normalized = recoveryPhraseService.normalize(request.recoveryPhrase());
+        String sha256Input = recoveryPhraseService.toSha256Base64(normalized);
+        boolean valid = recoveryEncoder.matches(sha256Input, user.getRecoveryPhraseHash());
 
-		       
-		        // Invalidate previous reset tokens
-		        resetTokenRepository.deleteAllByUser(user);
+        if (!valid) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
 
-		        // Create new reset token
-		        PasswordResetToken token = new PasswordResetToken(
-		                user,
-		                tokenHash,
-		                Instant.now().plus(10, ChronoUnit.MINUTES)
-		        );
+        String resetToken = resetTokenService.generateResetToken();
 
-		        // Save token hash
-		        resetTokenRepository.save(token);
+        String tokenHash = resetTokenService.hashResetToken(resetToken);
 
-		        // Return original token
-		        return resetToken;
-		    }
-		
-	}
+        // Invalidate previous reset tokens
+        resetTokenRepository.deleteAllByUser(user);
 
+        // Create new reset token
+        PasswordResetToken token = new PasswordResetToken(user, tokenHash, Instant.now().plus(10, ChronoUnit.MINUTES));
 
+        // Save token hash
+        resetTokenRepository.save(token);
+
+        // Return original token
+        return resetToken;
+    }
+
+}

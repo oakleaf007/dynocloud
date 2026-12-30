@@ -1,8 +1,10 @@
 
 package com.dyno.deaddrop.app;
 
+import static com.dyno.deaddrop.app.FileServiceHelper.sanitizeContentType;
+import static com.dyno.deaddrop.app.FileServiceHelper.sanitizeFilename;
+
 import java.io.IOException;
-import static com.dyno.deaddrop.app.FileServiceHelper.*;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -29,11 +31,8 @@ public class DeadDropDownloadService {
     private final DeadDropTokenService tokenService;
     private final EncryptionService encryptionService;
 
-    public DeadDropDownloadService(
-            DeadDropJpaRepository repository,
-            DeadDropObjectStorage storage,
-            DeadDropTokenService tokenService,
-            EncryptionService encryptionService) {
+    public DeadDropDownloadService(DeadDropJpaRepository repository, DeadDropObjectStorage storage,
+            DeadDropTokenService tokenService, EncryptionService encryptionService) {
 
         this.repository = repository;
         this.storage = storage;
@@ -41,91 +40,52 @@ public class DeadDropDownloadService {
         this.encryptionService = encryptionService;
     }
 
-    public DeadDropDownloadResult prepareDownload(String publicToken)
-            throws IOException, GeneralSecurityException {
+    public DeadDropDownloadResult prepareDownload(String publicToken) throws IOException, GeneralSecurityException {
 
         if (publicToken == null || publicToken.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Dead Drop not found"
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Dead Drop not found");
         }
 
-     
         String tokenHash = tokenService.hashToken(publicToken);
 
-       
         DeadDropEntity entity = repository.findByTokenHash(tokenHash)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Dead Drop not found"
-                ));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Dead Drop not found"));
 
-     
         if (entity.getStatus() != DeadDropStatus.ACTIVE) {
-            throw new ResponseStatusException(
-                    HttpStatus.GONE,
-                    "Dead Drop is no longer available"
-            );
+            throw new ResponseStatusException(HttpStatus.GONE, "Dead Drop is no longer available");
         }
 
-       
-        if (entity.getExpiresAt() == null ||
-                !entity.getExpiresAt().isAfter(Instant.now())) {
+        if (entity.getExpiresAt() == null || !entity.getExpiresAt().isAfter(Instant.now())) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.GONE,
-                    "Dead Drop has expired"
-            );
+            throw new ResponseStatusException(HttpStatus.GONE, "Dead Drop has expired");
         }
 
         Path plaintextFile = null;
 
         try {
-//           create plaintext temp file
-            plaintextFile = Files.createTempFile(
-                    "dead-drop-download-",
-                    ".tmp"
-            );
+            // create plaintext temp file
+            plaintextFile = Files.createTempFile("dead-drop-download-", ".tmp");
 
-           
-            try (
-                InputStream encryptedInput =
-                        storage.download(entity.getStorageKey());
+            try (InputStream encryptedInput = storage.download(entity.getStorageKey());
 
-                OutputStream plaintextOutput =
-                        Files.newOutputStream(plaintextFile)
-            ) {
+                    OutputStream plaintextOutput = Files.newOutputStream(plaintextFile)) {
 
-                encryptionService.decrypt(
-                        encryptedInput,
-                        plaintextOutput,
-                        entity.getEncryptedDek(),
-                        entity.getFileIv(),
-                        entity.getId(),
-                        entity.getOriginalFileSize()
-                );
+                encryptionService.decrypt(encryptedInput, plaintextOutput, entity.getEncryptedDek(), entity.getFileIv(),
+                        entity.getId(), entity.getOriginalFileSize());
             }
 
-            //  Verify decrypted file size.
+            // Verify decrypted file size.
             long actualSize = Files.size(plaintextFile);
 
             if (actualSize != entity.getOriginalFileSize()) {
-                throw new IOException(
-                        "Decrypted file size does not match stored metadata"
-                );
+                throw new IOException("Decrypted file size does not match stored metadata");
             }
 
             // Return file and response metadata.
-            return new DeadDropDownloadResult(
-                    plaintextFile,
-                    sanitizeFilename(entity.getOriginalFilename()),
-                    sanitizeContentType(entity.getContentType()),
-                    actualSize
-            );
+            return new DeadDropDownloadResult(plaintextFile, sanitizeFilename(entity.getOriginalFilename()),
+                    sanitizeContentType(entity.getContentType()), actualSize);
 
-        } catch (IOException | GeneralSecurityException |
-                 RuntimeException exception) {
+        } catch (IOException | GeneralSecurityException | RuntimeException exception) {
 
             // Remove incomplete plaintext files.
             deleteTemporaryFile(plaintextFile);
@@ -133,7 +93,7 @@ public class DeadDropDownloadService {
             throw exception;
         }
     }
-    
+
     private void deleteTemporaryFile(Path path) {
 
         if (path == null) {
@@ -146,5 +106,5 @@ public class DeadDropDownloadService {
             System.out.println(ignored);
         }
 
-}
+    }
 }

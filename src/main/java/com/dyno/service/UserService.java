@@ -5,7 +5,7 @@ import com.dyno.entity.User;
 
 public interface UserService {
 
-	UserResponse getCurrentUser(String username);
-	User getUserByUsername(String username);
-	
+    UserResponse getCurrentUser(String username);
+    User getUserByUsername(String username);
+
 }

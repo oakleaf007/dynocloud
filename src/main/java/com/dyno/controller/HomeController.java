@@ -9,12 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 public class HomeController {
 
-	@GetMapping("/api/v1")
-	public Map<String, String> home(){
-		return Map.of(
-				"application", "Dynocloud API",
-				"status", "Running",
-				"message", "DynoCloud backend is up & running"
-				);
-	}
+    @GetMapping("/api/v1")
+    public Map<String, String> home() {
+        return Map.of("application", "Dynocloud API", "status", "Running", "message",
+                "DynoCloud backend is up & running");
+    }
 }

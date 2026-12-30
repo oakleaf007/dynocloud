@@ -32,13 +32,8 @@ public class WebRegistrationController {
         this.authService = authService;
     }
 
-    @PostMapping(
-        value = "/web/register",
-        consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
-        produces = MediaType.TEXT_HTML_VALUE
-    )
-    public ResponseEntity<String> register(
-            @Valid @ModelAttribute RegisterReq request) {
+    @PostMapping(value = "/web/register", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE, produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> register(@Valid @ModelAttribute RegisterReq request) {
 
         RegisterRes result = authService.register(request);
 
@@ -103,66 +98,42 @@ public class WebRegistrationController {
                     </main>
                 </body>
                 </html>
-                """.formatted(
-                    HtmlUtils.htmlEscape(result.message()),
-                    HtmlUtils.htmlEscape(result.recoveryPhrase())
-                );
+                """.formatted(HtmlUtils.htmlEscape(result.message()), HtmlUtils.htmlEscape(result.recoveryPhrase()));
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.TEXT_HTML)
-                .header("Cache-Control", "no-store")
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).header("Cache-Control", "no-store").body(html);
+    }
+
+    @GetMapping("/web/signup")
+    public ResponseEntity<String> registerPage(HttpServletRequest request) throws IOException {
+        ClassPathResource resource = new ClassPathResource("static/signup.html");
+        String html = "";
+        try (InputStream input = resource.getInputStream()) {
+            html = StreamUtils.copyToString(input, StandardCharset.UTF_8);
+
+        }
+
+        html = html.replace("CSRF_FIELD", csrfField(request));
+
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(html);
     }
-    
-    @GetMapping("/web/signup")
-    public ResponseEntity<String> registerPage(
-    		HttpServletRequest request
-    		) throws IOException{
-    	ClassPathResource  resource 
-    	= new ClassPathResource("static/signup.html");
-    	String html = "";
-    	try(InputStream input = resource.getInputStream()){
-    		html = StreamUtils.copyToString(input, 
-    				StandardCharset.UTF_8
-    				);
-    	
-    	}
-    	
-    	html = html.replace("CSRF_FIELD", csrfField(request));
-    	
-    	return ResponseEntity
-    			.ok()
-    			.contentType(MediaType.TEXT_HTML)
-    			.header(HttpHeaders.CACHE_CONTROL, "no-store")
-    			.body(html);
-    }
-    
+
     private String csrfField(HttpServletRequest request) {
 
         CsrfToken token = (CsrfToken) request.getAttribute("_csrf");
 
         if (token == null) {
-            token = (CsrfToken) request.getAttribute(
-                    CsrfToken.class.getName()
-            );
+            token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
         }
 
         if (token == null) {
-            throw new IllegalStateException(
-                    "CSRF token missing. URI: " + request.getRequestURI()
-            );
+            throw new IllegalStateException("CSRF token missing. URI: " + request.getRequestURI());
         }
 
         return """
                 <input type="hidden" name="%s" value="%s">
-                """.formatted(
-                    escape(token.getParameterName()),
-                    escape(token.getToken())
-                );
+                """.formatted(escape(token.getParameterName()), escape(token.getToken()));
     }
-
-   
-
 
     private String escape(String value) {
 
@@ -173,5 +144,4 @@ public class WebRegistrationController {
         return org.springframework.web.util.HtmlUtils.htmlEscape(value);
     }
 
-    
 }

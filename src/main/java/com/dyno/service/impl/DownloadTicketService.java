@@ -27,9 +27,7 @@ public class DownloadTicketService {
 
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public DownloadTicketService(
-            DownloadTicketRepository repository,
-            FileService fileService) {
+    public DownloadTicketService(DownloadTicketRepository repository, FileService fileService) {
 
         this.repository = repository;
         this.fileService = fileService;
@@ -38,28 +36,19 @@ public class DownloadTicketService {
     @Transactional
     public String createTicket(UUID fileId, User user) {
 
-      
         fileService.prepareStreamingDownload(fileId, user);
 
         byte[] randomBytes = new byte[32];
         secureRandom.nextBytes(randomBytes);
 
-        String rawTicket = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(randomBytes);
+        String rawTicket = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
 
         String hash = hashToken(rawTicket);
 
-        DownloadTicket ticket = new DownloadTicket(
-                user,
-                fileId,
-                hash,
-                Instant.now().plus(2, ChronoUnit.MINUTES)
-        );
+        DownloadTicket ticket = new DownloadTicket(user, fileId, hash, Instant.now().plus(2, ChronoUnit.MINUTES));
 
         repository.save(ticket);
 
-        
         return rawTicket;
     }
 
@@ -68,14 +57,8 @@ public class DownloadTicketService {
 
         String hash = hashToken(rawTicket);
 
-        DownloadTicket ticket = repository.findValidTicket(
-                hash,
-                Instant.now()
-        ).orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Invalid or expired download ticket"
-                )
-        );
+        DownloadTicket ticket = repository.findValidTicket(hash, Instant.now())
+                .orElseThrow(() -> new ResourceNotFoundException("Invalid or expired download ticket"));
 
         ticket.markAsUsed();
 
@@ -85,19 +68,14 @@ public class DownloadTicketService {
     private String hashToken(String token) {
 
         try {
-            MessageDigest digest =
-                    MessageDigest.getInstance("SHA-256");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
-            byte[] hash = digest.digest(
-                    token.getBytes(StandardCharsets.UTF_8)
-            );
+            byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));
 
             return HexFormat.of().formatHex(hash);
 
         } catch (Exception ex) {
-            throw new IllegalStateException(
-                    "Unable to hash download ticket", ex
-            );
+            throw new IllegalStateException("Unable to hash download ticket", ex);
         }
     }
 }

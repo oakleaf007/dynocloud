@@ -40,60 +40,41 @@ public class DeadDropController {
     private final DeadDropUploadService uploadService;
     private final DeadDropDownloadService downloadService;
     private final DeadDropHtmlResponseBuilder htmlResponseBuilder;
-    public DeadDropController(
-            DeadDropUploadService uploadService, DeadDropDownloadService downloadService, DeadDropHtmlResponseBuilder htmlResponseBuilder
-    ) {
+    private static final long MAX_FILE_SIZE = 500L * 1024 * 1024;
+    public DeadDropController(DeadDropUploadService uploadService, DeadDropDownloadService downloadService,
+            DeadDropHtmlResponseBuilder htmlResponseBuilder) {
         this.uploadService = uploadService;
-		this.downloadService = downloadService;
-		this.htmlResponseBuilder = htmlResponseBuilder;
+        this.downloadService = downloadService;
+        this.htmlResponseBuilder = htmlResponseBuilder;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    
-    public RedirectView upload(
-            @RequestPart("file") MultipartFile file,
-            HttpSession session,
-            HttpServletRequest req
-    ) throws IOException, GeneralSecurityException {
-    	long MAX_FILE_SIZE=500L*1024*1024;
-    	if(file.getSize()> MAX_FILE_SIZE) {
-    		 throw new IllegalArgumentException("File size exceeds the 500MB limit.");
-    	}
-    	
-    	String baseUrl = ServletUriComponentsBuilder
-    			.fromRequestUri(req)
-    			.replacePath(null)
-    			.build()
-    			.toString();
-        DeadDropUploadRequest request =
-                new DeadDropUploadRequest(
-                        file,
-                       file.getOriginalFilename(),
-                       file.getContentType(),
-                       baseUrl
-                );
 
-        DeadDropUploadResponse response =
-                uploadService.upload(request);
-        
-        session.setAttribute("deadDropResult", response);
-        
-        RedirectView redirect = new RedirectView(
-                "/dead-drops/result",
-                true
-        );
-        
-      return redirect;
-    }
-    
-    
-    @GetMapping("/{token}")
-    public ResponseEntity<StreamingResponseBody> download(
-            @PathVariable("token") String token)
+    public RedirectView upload(@RequestPart("file") MultipartFile file, HttpSession session, HttpServletRequest req)
             throws IOException, GeneralSecurityException {
 
-        DeadDropDownloadResult result =
-                downloadService.prepareDownload(token);
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new IllegalArgumentException("File size exceeds the 500MB limit.");
+        }
+
+        String baseUrl = ServletUriComponentsBuilder.fromRequestUri(req).replacePath(null).build().toString();
+        DeadDropUploadRequest request = new DeadDropUploadRequest(file, file.getOriginalFilename(),
+                file.getContentType(), baseUrl);
+
+        DeadDropUploadResponse response = uploadService.upload(request);
+
+        session.setAttribute("deadDropResult", response);
+
+        RedirectView redirect = new RedirectView("/dead-drops/result", true);
+
+        return redirect;
+    }
+
+    @GetMapping("/{token}")
+    public ResponseEntity<StreamingResponseBody> download(@PathVariable("token") String token)
+            throws IOException, GeneralSecurityException {
+
+        DeadDropDownloadResult result = downloadService.prepareDownload(token);
 
         StreamingResponseBody responseBody = outputStream -> {
 
@@ -106,70 +87,50 @@ public class DeadDropController {
             }
         };
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(result.contentType()))
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(result.contentType()))
                 .contentLength(result.contentLength())
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment()
-                                .filename(
-                                        result.originalFilename(),
-                                        StandardCharsets.UTF_8
-                                )
-                                .build()
-                                .toString()
-                )
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(result.originalFilename(), StandardCharsets.UTF_8).build().toString())
                 .body(responseBody);
     }
+
     @GetMapping(value = "/result", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> showResult(HttpSession session) {
 
-        DeadDropUploadResponse response =
-                (DeadDropUploadResponse)
-                        session.getAttribute("deadDropResult");
+        DeadDropUploadResponse response = (DeadDropUploadResponse) session.getAttribute("deadDropResult");
 
         if (response == null) {
-            return ResponseEntity.status(HttpStatus.GONE)
-                    .body("Result expired or unavailable.");
+            return ResponseEntity.status(HttpStatus.GONE).body("Result expired or unavailable.");
         }
 
-        String html =
-                htmlResponseBuilder.buildResultPage(response);
+        String html = htmlResponseBuilder.buildResultPage(response);
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.TEXT_HTML)
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(html);
     }
-    
+
     @GetMapping("/resolve")
-    public ResponseEntity<Void> resolveDownload(
-            @RequestParam("token") String token
-    ) {
+    public ResponseEntity<Void> resolveDownload(@RequestParam("token") String token) {
 
         String extractedToken = extractToken(token);
 
-        return ResponseEntity
-                .status(HttpStatus.FOUND)
-                .location(URI.create("/dead-drops/" + extractedToken))
-                .build();
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/dead-drops/" + extractedToken)).build();
     }
+
     private String extractToken(String input) {
 
         String token = input.trim();
 
         try {
             // If the input is a complete URL
-            if (token.startsWith("http://") ||
-                token.startsWith("https://")) {
+            if (token.startsWith("http://") || token.startsWith("https://")) {
 
                 URI uri = URI.create(token);
 
                 // Only accept your Dead Drop download path
                 String path = uri.getPath();
 
-                if (path == null ||
-                    !path.startsWith("/dead-drops/")) {
+                if (path == null || !path.startsWith("/dead-drops/")) {
                     throw new IllegalArgumentException("Invalid Dead Drop URL");
                 }
 
@@ -177,10 +138,7 @@ public class DeadDropController {
             }
 
             // Validate extracted token
-            if (token.isBlank() ||
-                token.contains("/") ||
-                token.contains("\\") ||
-                token.contains("..")) {
+            if (token.isBlank() || token.contains("/") || token.contains("\\") || token.contains("..")) {
                 throw new IllegalArgumentException("Invalid Dead Drop token");
             }
 
@@ -190,5 +148,5 @@ public class DeadDropController {
             throw new IllegalArgumentException("Invalid Dead Drop URL or token");
         }
     }
-  
+
 }

@@ -12,15 +12,8 @@ import com.dyno.dto.EncryptionResult;
 
 public interface EncryptionService {
 
-    EncryptionResult encrypt(Path source, UUID fileId)
-            throws IOException, GeneralSecurityException;
+    EncryptionResult encrypt(Path source, UUID fileId) throws IOException, GeneralSecurityException;
 
-    void decrypt(
-            InputStream encryptedInput,
-            OutputStream plaintextOutput,
-            String encryptedDek,
-            byte[] fileIv,
-            UUID fileId,
-            long originalFileSize
-    ) throws IOException, GeneralSecurityException;
+    void decrypt(InputStream encryptedInput, OutputStream plaintextOutput, String encryptedDek, byte[] fileIv,
+            UUID fileId, long originalFileSize) throws IOException, GeneralSecurityException;
 }

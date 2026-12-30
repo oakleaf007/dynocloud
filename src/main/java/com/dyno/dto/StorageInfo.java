@@ -1,7 +1,6 @@
 package com.dyno.dto;
 
-public record StorageInfo (
-		float totalStorage,
-		float availableStorage
-		
-		) {}
+public record StorageInfo(float totalStorage, float availableStorage
+
+) {
+}

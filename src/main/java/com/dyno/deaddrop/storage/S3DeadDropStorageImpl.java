@@ -24,8 +24,7 @@ public class S3DeadDropStorageImpl implements DeadDropObjectStorage {
     private final S3Client s3Client;
     private final DeadDropStorageProperties properties;
 
-    public S3DeadDropStorageImpl(
-            @Qualifier("deadDropS3Client") S3Client s3Client,
+    public S3DeadDropStorageImpl(@Qualifier("deadDropS3Client") S3Client s3Client,
             DeadDropStorageProperties properties) {
 
         this.s3Client = s3Client;
@@ -33,43 +32,27 @@ public class S3DeadDropStorageImpl implements DeadDropObjectStorage {
     }
 
     @Override
-    public void upload(
-            String storageKey,
-            Path file) throws IOException {
+    public void upload(String storageKey, Path file) throws IOException {
 
         try {
             long contentLength = Files.size(file);
 
-            PutObjectRequest request = PutObjectRequest.builder()
-                    .bucket(properties.getBucket())
-                    .key(storageKey)
-                    .contentType("application/octet-stream")
-                    .contentLength(contentLength)
-                    .build();
+            PutObjectRequest request = PutObjectRequest.builder().bucket(properties.getBucket()).key(storageKey)
+                    .contentType("application/octet-stream").contentLength(contentLength).build();
 
-            s3Client.putObject(
-                    request,
-                    RequestBody.fromFile(file)
-            );
+            s3Client.putObject(request, RequestBody.fromFile(file));
 
         } catch (S3Exception exception) {
-            throw new IOException(
-                    "Failed to upload Dead Drop object to storage",
-                    exception
-            );
+            throw new IOException("Failed to upload Dead Drop object to storage", exception);
         }
     }
 
     @Override
     public InputStream download(String storageKey) {
 
-        GetObjectRequest request = GetObjectRequest.builder()
-            .bucket(properties.getBucket())
-            .key(storageKey)
-            .build();
+        GetObjectRequest request = GetObjectRequest.builder().bucket(properties.getBucket()).key(storageKey).build();
 
-        ResponseInputStream<GetObjectResponse> response =
-            s3Client.getObject(request);
+        ResponseInputStream<GetObjectResponse> response = s3Client.getObject(request);
 
         return response;
     }
@@ -77,10 +60,8 @@ public class S3DeadDropStorageImpl implements DeadDropObjectStorage {
     @Override
     public void delete(String storageKey) {
 
-        DeleteObjectRequest request = DeleteObjectRequest.builder()
-            .bucket(properties.getBucket())
-            .key(storageKey)
-            .build();
+        DeleteObjectRequest request = DeleteObjectRequest.builder().bucket(properties.getBucket()).key(storageKey)
+                .build();
 
         s3Client.deleteObject(request);
     }

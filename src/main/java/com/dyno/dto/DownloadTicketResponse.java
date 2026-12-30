@@ -1,4 +1,5 @@
 
 package com.dyno.dto;
 
-public record DownloadTicketResponse(String ticket) {}
+public record DownloadTicketResponse(String ticket) {
+}

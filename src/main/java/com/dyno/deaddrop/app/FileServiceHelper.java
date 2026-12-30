@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-
 public final class FileServiceHelper {
 
     public static String sanitizeFilename(String filename) {
@@ -36,12 +35,9 @@ public final class FileServiceHelper {
         return normalized;
     }
 
-   
     public static String sanitizeContentType(String contentType) {
 
-        if (contentType == null
-                || contentType.isBlank()
-                || contentType.length() > 150
+        if (contentType == null || contentType.isBlank() || contentType.length() > 150
                 || containsControlCharacter(contentType)) {
 
             return "application/octet-stream";
@@ -62,7 +58,7 @@ public final class FileServiceHelper {
         return false;
     }
 
-    public static  String removeTrailingSlashes(String url) {
+    public static String removeTrailingSlashes(String url) {
 
         String result = url.trim();
 
@@ -76,7 +72,7 @@ public final class FileServiceHelper {
     /*
      * Deletes temporary files without hiding the original upload error.
      */
-    public static void deleteTemporaryFile(Path path, Logger LOGGER) {
+    public static void deleteTemporaryFile(Path path, Logger logger) {
 
         if (path == null) {
             return;
@@ -88,14 +84,8 @@ public final class FileServiceHelper {
 
         } catch (IOException exception) {
 
-            LOGGER.log(
-                    Level.WARNING,
-                    "Failed to delete a temporary Dead Drop file",
-                    exception
-            );
+            logger.log(Level.WARNING, "Failed to delete a temporary Dead Drop file", exception);
         }
     }
-    
-    
 
 }

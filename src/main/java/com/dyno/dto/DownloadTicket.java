@@ -40,13 +40,10 @@ public class DownloadTicket {
     @Column(nullable = false)
     private boolean used = false;
 
-    protected DownloadTicket() {}
+    protected DownloadTicket() {
+    }
 
-    public DownloadTicket(
-            User user,
-            UUID fileId,
-            String tokenHash,
-            Instant expiresAt) {
+    public DownloadTicket(User user, UUID fileId, String tokenHash, Instant expiresAt) {
 
         this.user = user;
         this.fileId = fileId;

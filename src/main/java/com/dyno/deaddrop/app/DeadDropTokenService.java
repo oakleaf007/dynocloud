@@ -10,8 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class DeadDropTokenService {
 
-    private static final SecureRandom SECURE_RANDOM =
-            new SecureRandom();
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     public String generateToken() {
 
@@ -19,29 +18,22 @@ public class DeadDropTokenService {
 
         SECURE_RANDOM.nextBytes(bytes);
 
-        return Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     public String hashToken(String token) {
 
         try {
 
-            MessageDigest digest =
-                    MessageDigest.getInstance("SHA-256");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
-            byte[] hash = digest.digest(
-                    token.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-            );
+            byte[] hash = digest.digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
             return java.util.HexFormat.of().formatHex(hash);
 
         } catch (NoSuchAlgorithmException e) {
 
-            throw new IllegalStateException(
-                    "SHA-256 algorithm unavailable", e
-            );
+            throw new IllegalStateException("SHA-256 algorithm unavailable", e);
         }
     }
 }

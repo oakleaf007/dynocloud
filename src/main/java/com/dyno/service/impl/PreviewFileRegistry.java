@@ -16,14 +16,12 @@ import com.dyno.service.FileService;
 public class PreviewFileRegistry {
     private final FileService fileService;
 
-    private final Map<String, DecryptedFile> previews =
-            new ConcurrentHashMap<>();
+    private final Map<String, DecryptedFile> previews = new ConcurrentHashMap<>();
 
     public PreviewFileRegistry(FileService fileService) {
         this.fileService = fileService;
     }
-    public DecryptedFile getOrCreate(UUID fileId, User user)
-            throws IOException {
+    public DecryptedFile getOrCreate(UUID fileId, User user) throws IOException {
 
         String key = user.getId() + ":" + fileId;
 

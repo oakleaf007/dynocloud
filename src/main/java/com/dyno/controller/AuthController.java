@@ -18,29 +18,22 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-	private final AuthService authService;
-	
-	
-	public AuthController(AuthService authService) {
-		this.authService = authService;
-	}
-	
-	
-	@PostMapping("/register")
-	public ResponseEntity<RegisterRes> register(@Valid @RequestBody RegisterReq request){
-		RegisterRes response = authService.register(request);
-		return ResponseEntity
-				.status(HttpStatus.CREATED)
-				.body(response);
-	}
-	
-	@PostMapping("/login")
-	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginReq request){
-		
-		
-		return ResponseEntity
-				.status(HttpStatus.OK)
-				.body(authService.login(request));
-	}
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<RegisterRes> register(@Valid @RequestBody RegisterReq request) {
+        RegisterRes response = authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginReq request) {
+
+        return ResponseEntity.status(HttpStatus.OK).body(authService.login(request));
+    }
 
 }

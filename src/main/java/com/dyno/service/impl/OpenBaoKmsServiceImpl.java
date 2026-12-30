@@ -12,96 +12,65 @@ import com.dyno.service.OpenBaoKmsService;
 
 @Service
 public class OpenBaoKmsServiceImpl implements OpenBaoKmsService {
-	
-	
-	 private final RestClient restClient;
-	    private final OpenBaoTokenService tokenService;
 
-	    private static final String KEY_NAME = "dynocloud-kek";
-	
-	    public OpenBaoKmsServiceImpl(
-	            OpenBaoProperties properties,
-	            OpenBaoTokenService tokenService) {
+    private final RestClient restClient;
+    private final OpenBaoTokenService tokenService;
 
-	        this.restClient = RestClient.builder()
-	                .baseUrl(properties.getAddress())
-	                .build();
+    private static final String KEY_NAME = "dynocloud-kek";
 
-	        this.tokenService = tokenService;
-	    }
-	    
-	    
-	    @Override
-	public String encryptDek(byte[] dek) {
-	    	String plaintext = Base64.getEncoder()
-	                .encodeToString(dek);
+    public OpenBaoKmsServiceImpl(OpenBaoProperties properties, OpenBaoTokenService tokenService) {
 
-	        Map<String, String> request = Map.of(
-	                "plaintext", plaintext
-	        );
+        this.restClient = RestClient.builder().baseUrl(properties.getAddress()).build();
 
-	        Map<?, ?> response = restClient.post()
-	                .uri("/v1/transit/encrypt/" + KEY_NAME)
-	                .header("X-Vault-Token", tokenService.getToken())
-	                .contentType(MediaType.APPLICATION_JSON)
-	                .body(request)
-	                .retrieve()
-	                .body(Map.class);
+        this.tokenService = tokenService;
+    }
 
-	        if (response == null ||
-	                !(response.get("data") instanceof Map<?, ?> data)) {
+    @Override
+    public String encryptDek(byte[] dek) {
+        String plaintext = Base64.getEncoder().encodeToString(dek);
 
-	            throw new IllegalStateException(
-	                    "Invalid OpenBao encryption response"
-	            );
-	        }
+        Map<String, String> request = Map.of("plaintext", plaintext);
 
-	        Object ciphertext = data.get("ciphertext");
+        Map<?, ?> response = restClient.post().uri("/v1/transit/encrypt/" + KEY_NAME)
+                .header("X-Vault-Token", tokenService.getToken()).contentType(MediaType.APPLICATION_JSON).body(request)
+                .retrieve().body(Map.class);
 
-	        if (!(ciphertext instanceof String encryptedDek)
-	                || encryptedDek.isBlank()) {
+        if (response == null || !(response.get("data") instanceof Map<?, ?> data)) {
 
-	            throw new IllegalStateException(
-	                    "OpenBao did not return encrypted DEK"
-	            );
-	        }
+            throw new IllegalStateException("Invalid OpenBao encryption response");
+        }
 
-	        return encryptedDek;
-	}
+        Object ciphertext = data.get("ciphertext");
 
-	@Override
-	public byte[] decryptDek(String encryptedDek) {
-		Map<String, String> request = Map.of(
-                "ciphertext", encryptedDek
-        );
+        if (!(ciphertext instanceof String encryptedDek) || encryptedDek.isBlank()) {
 
-        Map<?, ?> response = restClient.post()
-                .uri("/v1/transit/decrypt/" + KEY_NAME)
-                .header("X-Vault-Token", tokenService.getToken())
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .body(Map.class);
+            throw new IllegalStateException("OpenBao did not return encrypted DEK");
+        }
 
-        if (response == null ||
-                !(response.get("data") instanceof Map<?, ?> data)) {
+        return encryptedDek;
+    }
 
-            throw new IllegalStateException(
-                    "Invalid OpenBao decryption response"
-            );
+    @Override
+    public byte[] decryptDek(String encryptedDek) {
+        Map<String, String> request = Map.of("ciphertext", encryptedDek);
+
+        Map<?, ?> response = restClient.post().uri("/v1/transit/decrypt/" + KEY_NAME)
+                .header("X-Vault-Token", tokenService.getToken()).contentType(MediaType.APPLICATION_JSON).body(request)
+                .retrieve().body(Map.class);
+
+        if (response == null || !(response.get("data") instanceof Map<?, ?> data)) {
+
+            throw new IllegalStateException("Invalid OpenBao decryption response");
         }
 
         Object plaintext = data.get("plaintext");
 
-        if (!(plaintext instanceof String decoded)
-                || decoded.isBlank()) {
+        if (!(plaintext instanceof String decoded) || decoded.isBlank()) {
 
-            throw new IllegalStateException(
-                    "OpenBao did not return decrypted DEK"
-            );
+            throw new IllegalStateException("OpenBao did not return decrypted DEK");
         }
 
         return Base64.getDecoder().decode(decoded);
-	}
+    }
 
 }

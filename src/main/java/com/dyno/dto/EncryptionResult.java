@@ -11,11 +11,7 @@ public class EncryptionResult {
 
     private byte[] fileIv;
 
-    public EncryptionResult(
-            Path encryptedFile,
-            String encryptedDek,
-            byte[] fileIv
-    ) {
+    public EncryptionResult(Path encryptedFile, String encryptedDek, byte[] fileIv) {
         this.encryptedFile = encryptedFile;
         this.encryptedDek = encryptedDek;
         this.fileIv = fileIv.clone();

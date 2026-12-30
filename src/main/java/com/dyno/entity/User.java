@@ -12,103 +12,102 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-
 // Mapping user data
 @Entity
-@Table(name="users")
+@Table(name = "users")
 public class User {
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.UUID)
-	private UUID id;
-	
-	@Column(nullable = false, unique = true, length = 100)
-	private String username;
-	
-	@Column(nullable=true, unique = true)
-	private String email;
-	
-	@Column(nullable = false)
-	private String hashedPass;
-	
-	@Column(nullable =  false)
-	private String recoveryPhraseHash;
-	
-	@Column(nullable = false)
-	private boolean emailVerified = false;
-	
-	@Column(nullable = false)
-	private LocalDateTime createdAt;
-	
-	@Column(nullable=false)
-	private LocalDateTime updatedAt;
-	
-	@PrePersist
-	protected void onCreate() {
-		LocalDateTime now = LocalDateTime.now();
-		createdAt=now;
-		updatedAt=now;
-	}
-	
-	@PreUpdate
-	protected void onUpdate() {
-		
-		updatedAt = LocalDateTime.now();
-	}
-	public void setId(UUID id) {
-		this.id=id;
-	}
-	
-	public UUID getId() {
-		return id;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-	public String getUsername() {
-		return username;
-	}
+    @Column(nullable = false, unique = true, length = 100)
+    private String username;
 
-	public void setUsername(String username) {
-		this.username = username;
-	}
+    @Column(nullable = true, unique = true)
+    private String email;
 
-	public String getEmail() {
-		return email;
-	}
+    @Column(nullable = false)
+    private String hashedPass;
 
-	public void setEmail(String email) {
-		this.email = email;
-	}
+    @Column(nullable = false)
+    private String recoveryPhraseHash;
 
-	public String getHashedPass() {
-		return hashedPass;
-	}
+    @Column(nullable = false)
+    private boolean emailVerified = false;
 
-	public void setHashedPass(String hashedPass) {
-		this.hashedPass = hashedPass;
-	}
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
 
-	public String getRecoveryPhraseHash() {
-		return recoveryPhraseHash;
-	}
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
 
-	public void setRecoveryPhraseHash(String recoveryPhraseHash) {
-		this.recoveryPhraseHash = recoveryPhraseHash;
-	}
+    @PrePersist
+    protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
 
-	public boolean isEmailVerified() {
-		return emailVerified;
-	}
+    @PreUpdate
+    protected void onUpdate() {
 
-	public void setEmailVerified(boolean emailVerified) {
-		this.emailVerified = emailVerified;
-	}
+        updatedAt = LocalDateTime.now();
+    }
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-	public LocalDateTime getCreatedAt() {
-		return createdAt;
-	}
+    public UUID getId() {
+        return id;
+    }
 
-	public LocalDateTime getUpdatedAt() {
-		return updatedAt;
-	}
-	
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getHashedPass() {
+        return hashedPass;
+    }
+
+    public void setHashedPass(String hashedPass) {
+        this.hashedPass = hashedPass;
+    }
+
+    public String getRecoveryPhraseHash() {
+        return recoveryPhraseHash;
+    }
+
+    public void setRecoveryPhraseHash(String recoveryPhraseHash) {
+        this.recoveryPhraseHash = recoveryPhraseHash;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
 }

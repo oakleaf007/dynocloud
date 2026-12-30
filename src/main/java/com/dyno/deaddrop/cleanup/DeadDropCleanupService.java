@@ -1,7 +1,6 @@
 
 package com.dyno.deaddrop.cleanup;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 
@@ -17,15 +16,12 @@ import com.dyno.deaddrop.storage.DeadDropObjectStorage;
 @Service
 public class DeadDropCleanupService {
 
-    private static final Logger log =
-            LoggerFactory.getLogger(DeadDropCleanupService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DeadDropCleanupService.class);
 
     private final DeadDropJpaRepository repository;
     private final DeadDropObjectStorage storage;
 
-    public DeadDropCleanupService(
-            DeadDropJpaRepository repository,
-            DeadDropObjectStorage storage) {
+    public DeadDropCleanupService(DeadDropJpaRepository repository, DeadDropObjectStorage storage) {
 
         this.repository = repository;
         this.storage = storage;
@@ -33,17 +29,9 @@ public class DeadDropCleanupService {
 
     public void cleanupExpiredDrops() {
 
-        List<DeadDropEntity> expiredDrops =
-                repository
-                    .findTop100ByExpiresAtLessThanEqualAndStatusInOrderByExpiresAtAsc(
-                        Instant.now(),
-                        List.of(
-                            DeadDropStatus.ACTIVE,
-                            DeadDropStatus.EXPIRED,
-                            DeadDropStatus.DELETING,
-                            DeadDropStatus.FAILED
-                        )
-                    );
+        List<DeadDropEntity> expiredDrops = repository.findTop100ByExpiresAtLessThanEqualAndStatusInOrderByExpiresAtAsc(
+                Instant.now(),
+                List.of(DeadDropStatus.ACTIVE, DeadDropStatus.EXPIRED, DeadDropStatus.DELETING, DeadDropStatus.FAILED));
 
         for (DeadDropEntity drop : expiredDrops) {
             deleteDrop(drop);
@@ -64,22 +52,14 @@ public class DeadDropCleanupService {
             // Delete database record only after storage succeeds.
             repository.deleteById(drop.getId());
 
-            log.info(
-                "Dead Drop deleted successfully: {}",
-                drop.getId()
-            );
+            LOG.info("Dead Drop deleted successfully: {}", drop.getId());
 
         } catch (Exception exception) {
 
-         
             drop.setStatus(DeadDropStatus.FAILED);
             repository.save(drop);
 
-            log.error(
-                "Failed to delete Dead Drop: {}",
-                drop.getId(),
-                exception
-            );
+            LOG.error("Failed to delete Dead Drop: {}", drop.getId(), exception);
         }
     }
 }

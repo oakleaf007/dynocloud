@@ -1,7 +1,5 @@
 package com.dyno.util;
 
-
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
@@ -13,8 +11,7 @@ public class AdminKeyVerifier {
 
     private final String adminKey;
 
-    public AdminKeyVerifier(
-            @Value("${dynocloud.admin.key}") String adminKey) {
+    public AdminKeyVerifier(@Value("${dynocloud.admin.key}") String adminKey) {
         this.adminKey = adminKey;
     }
 
@@ -28,11 +25,7 @@ public class AdminKeyVerifier {
             return false;
         }
 
-        return MessageDigest.isEqual(
-            adminKey.getBytes(StandardCharsets.UTF_8),
-            submittedKey.getBytes(StandardCharsets.UTF_8)
-        );
+        return MessageDigest.isEqual(adminKey.getBytes(StandardCharsets.UTF_8),
+                submittedKey.getBytes(StandardCharsets.UTF_8));
     }
 }
-
-

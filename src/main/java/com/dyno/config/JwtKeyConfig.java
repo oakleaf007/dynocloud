@@ -16,40 +16,30 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 @Configuration
 public class JwtKeyConfig {
-	
 
-	
-	@Value("${app.security.jwt-secret}")
-	private String jwtSecret;
-	
-	
-	
-	@Bean
-	SecretKey secretKey() {
-		byte[] keyBytes = Base64.getDecoder().decode(jwtSecret);
-		if(keyBytes.length < 32) {
-			throw new IllegalStateException("Jwt seceret can not be less than 32 bytes");
-			
-		}
-		
-		return new SecretKeySpec(keyBytes, "HmacSHA256");
-		
-	}
-	
-	@Bean
-	JwtEncoder jwtEncoder(SecretKey jwtSecret) {
-		return  NimbusJwtEncoder
-				.withSecretKey(jwtSecret)
-				.algorithm(MacAlgorithm.HS256)
-				.build();
-	}
-	
-	@Bean
-	JwtDecoder jwtDecoder(SecretKey jwtSecret) {
-		return NimbusJwtDecoder
-				.withSecretKey(jwtSecret)
-				.macAlgorithm(MacAlgorithm.HS256)
-				.build();
-	}
+    @Value("${app.security.jwt-secret}")
+    private String jwtSecret;
+
+    @Bean
+    SecretKey secretKey() {
+        byte[] keyBytes = Base64.getDecoder().decode(jwtSecret);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("Jwt seceret can not be less than 32 bytes");
+
+        }
+
+        return new SecretKeySpec(keyBytes, "HmacSHA256");
+
+    }
+
+    @Bean
+    JwtEncoder jwtEncoder(SecretKey jwtSecret) {
+        return NimbusJwtEncoder.withSecretKey(jwtSecret).algorithm(MacAlgorithm.HS256).build();
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(SecretKey jwtSecret) {
+        return NimbusJwtDecoder.withSecretKey(jwtSecret).macAlgorithm(MacAlgorithm.HS256).build();
+    }
 
 }

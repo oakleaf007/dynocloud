@@ -1,8 +1,6 @@
 package com.dyno.service;
 
-
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.UUID;
 
@@ -18,22 +16,19 @@ import com.dyno.entity.User;
 
 public interface FileService {
 
-	File upload(MultipartFile file,
-				User user) throws IOException;
-	
-	Page<FileResponse> getUserFiles(String username,
-			Pageable pageable);
-	
-//	String generateDownloadUrl(String username, UUID fileId);
-	
-	DecryptedFile download(UUID fileId, User user) throws IOException;
-	
-	String deleteFile(String username, UUID fileId);
-	
-	FileResponse renameFile(User user, UUID fileId, String newName);
-	FileDownloadInfo prepareStreamingDownload(UUID fileId, User user);
+    File upload(MultipartFile file, User user) throws IOException;
 
-	void streamDownload(FileDownloadInfo info, OutputStream output)
-	        throws IOException;
-	long countUserFiles(String username);
+    Page<FileResponse> getUserFiles(String username, Pageable pageable);
+
+    // String generateDownloadUrl(String username, UUID fileId);
+
+    DecryptedFile download(UUID fileId, User user) throws IOException;
+
+    String deleteFile(String username, UUID fileId);
+
+    FileResponse renameFile(User user, UUID fileId, String newName);
+    FileDownloadInfo prepareStreamingDownload(UUID fileId, User user);
+
+    void streamDownload(FileDownloadInfo info, OutputStream output) throws IOException;
+    long countUserFiles(String username);
 }

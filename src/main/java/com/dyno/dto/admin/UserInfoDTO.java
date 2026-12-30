@@ -1,9 +1,9 @@
 package com.dyno.dto.admin;
 
 public class UserInfoDTO {
-	String username;
-	
-	double storageUsed;
-	double storageavailable;
+    String username;
+
+    double storageUsed;
+    double storageavailable;
 
 }
