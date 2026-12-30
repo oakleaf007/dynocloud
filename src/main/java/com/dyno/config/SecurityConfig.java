@@ -34,164 +34,107 @@ import com.dyno.service.UserService;
 public class SecurityConfig {
 
 	@Bean
-	public AuthenticationManager authenticationManager(
-			AuthenticationConfiguration configuration)
-	throws Exception{
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
 		return configuration.getAuthenticationManager();
 	}
-	 @Bean
-	    public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-	        JwtAuthenticationConverter converter =
-	                new JwtAuthenticationConverter();
+	@Bean
+	public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-	        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
 
-	            Collection<GrantedAuthority> authorities =
-	                    new ArrayList<>();
+		converter.setJwtGrantedAuthoritiesConverter(jwt -> {
 
-	            if ("ADMIN".equals(
-	                    jwt.getClaimAsString("principal_type"))) {
+			Collection<GrantedAuthority> authorities = new ArrayList<>();
 
-	                authorities.add(
-	                        new SimpleGrantedAuthority("ROLE_ADMIN")
-	                );
-	            }
+			if ("ADMIN".equals(jwt.getClaimAsString("principal_type"))) {
 
-	            return authorities;
-	        });
+				authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+			}
 
-	        return converter;
-	    }
+			return authorities;
+		});
+
+		return converter;
+	}
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
-			JwtAuthenticationConverter jwtAuthenticationConverter,
-			RateLimitService rateLimitService,
-			@Qualifier("corsConfigSource") CorsConfigurationSource  corsConfigurationSource
-			)
-			throws Exception {
-		http
-			.cors(cors->cors.configurationSource(corsConfigurationSource))
-			.csrf(csrf-> csrf.disable())
-			.addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
-			.authorizeHttpRequests(auth-> auth
-					.requestMatchers(
-							"/",
-							"/admin",
-							"/admin/login",			
-							"/index.html",
-							"/forgot.html",
-							"/signup.html",
-							"/web/**",
-							"/web/login",
-							"/api/v1",
-							"/api/v1/auth/**",
-							"/api/v1/admin/auth/**",
-							"/api/v1/files/**",
-							"/dead-drops/**",
-							"/dead-drop", 
-							"/dead-drop/**",
-							  "/web/forgot-password",
-					            "/reset-password.html",
-					            "/web/reset-password",
-					            "/recovery-error.html"
+			JwtAuthenticationConverter jwtAuthenticationConverter, RateLimitService rateLimitService,
+			@Qualifier("corsConfigSource") CorsConfigurationSource corsConfigurationSource) throws Exception {
+		http.
+		securityMatcher("/api/**")
+		.cors(cors -> cors.configurationSource(corsConfigurationSource)).csrf(csrf -> csrf.disable())
+				.addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/",
+								"/admin", 
+								"/admin/login", 
+								"/index.html", 
+								"/forgot.html", 
+								"/signup.html",
+
+								"/api/v1", 
+								"/api/v1/auth/**", 
+								"/api/v1/admin/auth/**", 
+								"/api/v1/files/**",
+								
+								"/dead-drops/**", 
+								"/dead-drop", 
+								"/dead-drop/**"
 							
-							
-							).permitAll()
-					.requestMatchers("/api/v1/admin/storage/**")
-					.hasRole("ADMIN")
-					.requestMatchers("/admin/**").hasRole("ADMIN")
-					.anyRequest().authenticated()
-					)
-			.oauth2ResourceServer(oauth2->
-			oauth2.jwt(jwt->jwt.jwtAuthenticationConverter(
-                    jwtAuthenticationConverter
-            )));
-		
+
+						).permitAll().requestMatchers("/api/v1/admin/storage/**").hasRole("ADMIN")
+						.requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
+				.oauth2ResourceServer(
+						oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
+
 		return http.build();
 	}
-	
+
 	@Bean
 	public SecurityContextRepository securityContexxtRepository() {
 		return new HttpSessionSecurityContextRepository();
 	}
-	
-//	security filter chain for session based login
-	
+
 	@Bean
-	@Order(1)
-	public SecurityFilterChain sessionSecurityFilterChain(
-			HttpSecurity http,
-			SecurityContextRepository securityContextRepository,
-			@Qualifier("corsConfigSource")
-			CorsConfigurationSource corsConfigurationSource
-			) throws Exception {
-		
-		
-		http
-		.securityMatcher("/api/v1/session/**")
-		.cors(cors->cors.configurationSource(corsConfigurationSource))
-		.securityContext(context -> context.securityContextRepository(securityContextRepository))
-		.sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-		.authorizeHttpRequests(auth -> 
-		auth.requestMatchers("/api/v1/session/login", "/api/v1/session/csrf").permitAll()
-			.anyRequest().authenticated()
-				);
-		
+	@Order(2)
+	public SecurityFilterChain webSecurityFilterChain(HttpSecurity http,
+			SecurityContextRepository securityContextRepository, RateLimitService rateLimitService,
+			@Qualifier("corsConfigSource") CorsConfigurationSource corsConfigurationSource
+
+	) throws Exception {
+
+		http.securityMatcher("/",
+				
+				"/web/login",
+				"/web/signup",
+				"/web/register",
+				"/web/admin",
+				"/admin/index.html",
+				"/web/admin/dashboard",
+				"/dashboard",
+				"/reset-password.html",
+				"/files", "/web/files/**", "/web/logout", "/web/admin/logout")
+				.cors(cors -> cors.configurationSource(corsConfigurationSource)).csrf(csrf -> {
+				}).addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
+				.securityContext(context -> context.securityContextRepository(securityContextRepository))
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/",
+								"/web/login",
+								"/web/signup",
+								"/web/register",
+								"/web/admin", 
+								"/admin/login",
+								"/admin/index.html",
+								"/web/forgot-password",
+								"/reset-password.html",
+								"/web/reset-password",
+								"/recovery-error.html").permitAll()
+						.requestMatchers("/web/admin/dashboard").hasRole("ADMIN").anyRequest().authenticated());
+
 		return http.build();
 	}
-
-
-@Bean
-@Order(2)
-public SecurityFilterChain webSecurityFilterChain(
-        HttpSecurity http,
-        SecurityContextRepository securityContextRepository,
-        RateLimitService rateLimitService,
-        @Qualifier("corsConfigSource")
-        CorsConfigurationSource corsConfigurationSource
-        
-) throws Exception {
-
-    http
-        .securityMatcher(
-        		"/",
-        		"/web/login",
-        		"/admin",
-        		"/admin/index.html",
-        		"/admin/dashboard",
-            "/dashboard",
-            "/files",
-            "/web/files/**",
-            "/web/logout",
-            "/web/admin/logout"
-        )
-        .cors(cors ->
-            cors.configurationSource(corsConfigurationSource)
-        )
-        .csrf(csrf -> {})
-        .addFilterBefore(
-        	    new RateLimitFilter(rateLimitService),
-        	    UsernamePasswordAuthenticationFilter.class
-        	)
-        .securityContext(context ->
-            context.securityContextRepository(securityContextRepository)
-        )
-        .sessionManagement(session ->
-            session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-        )
-        .authorizeHttpRequests(auth ->
-            auth
-            .requestMatchers("/","/**", "/web/login","/admin","/admin/login","/admin/index.html").permitAll()
-            .requestMatchers("/admin/dashboard")
-            .hasRole("ADMIN")
-            .anyRequest().authenticated()
-        );
-    
-
-
-    return http.build();
-}
 
 }

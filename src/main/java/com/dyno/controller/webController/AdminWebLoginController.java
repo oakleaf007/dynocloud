@@ -51,7 +51,7 @@ public class AdminWebLoginController {
 	}
 	
 	
-	@PostMapping("admin/login")
+	@PostMapping("/web/admin/login")
 	public ResponseEntity<?> adminLogin(
 			@RequestParam("username") String username,
 			@RequestParam("password") String password,
@@ -85,7 +85,7 @@ public class AdminWebLoginController {
 		
 		return ResponseEntity
 				.status(HttpStatus.FOUND)
-				.header(HttpHeaders.LOCATION, "/admin/dashboard")
+				.header(HttpHeaders.LOCATION, "/web/admin/dashboard")
 				.build();
 		
 	}catch (AuthenticationException ex) {
@@ -145,7 +145,7 @@ public class AdminWebLoginController {
 		
 	}
 	
-	@GetMapping("/admin")
+	@GetMapping("/web/admin")
 	public ResponseEntity<String> loginPage(HttpServletRequest request)
 	throws IOException{
 	
