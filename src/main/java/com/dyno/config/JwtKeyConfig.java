@@ -1,84 +1,55 @@
 package com.dyno.config;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
+import java.util.Base64;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.converter.RsaKeyConverters;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
-
 @Configuration
 public class JwtKeyConfig {
 	
-	@Value("${app.security.private-key-path}")
-	private String privateKeyPath;
-	
-	@Value("${app.security.public-key-path}")
-	private String publicKeyPath;
-	
-/*	It is  for reading the private key from the
- * pem file and store as JAVA RSA key
 
-*/
+	
+	@Value("${app.security.jwt-secret}")
+	private String jwtSecret;
+	
+	
+	
 	@Bean
-	public RSAPrivateKey privateKey() throws Exception{
-		try(InputStream inputStream = Files.newInputStream(Path.of(privateKeyPath))){
-			return RsaKeyConverters.pkcs8().convert(inputStream);
+	SecretKey secretKey() {
+		byte[] keyBytes = Base64.getDecoder().decode(jwtSecret);
+		if(keyBytes.length < 32) {
+			throw new IllegalStateException("Jwt seceret can not be less than 32 bytes");
+			
 		}
-				
-	}
-	
-/*	It is  for reading the public key from the
-	 * pem file and store as JAVA RSA key
-
-	*/
-	@Bean
-	public RSAPublicKey publicKey() throws Exception{
-		try(InputStream inputStream = Files.newInputStream(Path.of(publicKeyPath))){
-			return RsaKeyConverters.x509().convert(inputStream);
-		}
-	}
-	
-//	this is for encoding the jwt
-	
-	@Bean
-	public JwtEncoder jwtEncoder(
-			RSAPublicKey publicKey,
-	RSAPrivateKey privatekey) {
 		
+		return new SecretKeySpec(keyBytes, "HmacSHA256");
+		
+	}
 	
-		RSAKey rsaKey = new RSAKey.Builder(publicKey)
-				.privateKey(privatekey)
+	@Bean
+	JwtEncoder jwtEncoder(SecretKey jwtSecret) {
+		return  NimbusJwtEncoder
+				.withSecretKey(jwtSecret)
+				.algorithm(MacAlgorithm.HS256)
 				.build();
-		
-		JWKSource<SecurityContext> jwkSource=
-				new ImmutableJWKSet<>(new JWKSet(rsaKey));
-		
-//		actual jwt creation and returning it
-		return new NimbusJwtEncoder(jwkSource);
 	}
 	
-	
-//	this is for decoding the jwt
 	@Bean
-	public JwtDecoder jwtDecoder(RSAPublicKey publicKey) {
+	JwtDecoder jwtDecoder(SecretKey jwtSecret) {
 		return NimbusJwtDecoder
-				.withPublicKey(publicKey)
+				.withSecretKey(jwtSecret)
+				.macAlgorithm(MacAlgorithm.HS256)
 				.build();
 	}
-	
+
 }

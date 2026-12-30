@@ -7,7 +7,7 @@ It provides secure user authentication, file management, object storage integrat
 ## Features
 
 - User registration and login (for JWT based auth, check AuthController and the endpoints).
-- JWT authentication using RSA (RS256).
+- JWT authentication.
 - BCrypt password hashing.
 - PostgreSQL database integration.
 - File upload, download, rename and deletion.
@@ -77,8 +77,7 @@ spring.servlet.multipart.max-request-size=${MAX_REQUEST_SIZE}
 
 
 # JWT Configuration
-app.security.private-key-path=${JWT_PRIVATE_KEY_PATH}
-app.security.public-key-path=${JWT_PUBLIC_KEY_PATH}
+app.security.jwt-secret=${JWT_SECRET}
 
 
 

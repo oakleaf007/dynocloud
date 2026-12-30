@@ -21,7 +21,7 @@ public class AdminDashboardController {
 		this.storageAnalyticsService = storageAnalyticsService;
 	}
 
-	@GetMapping("/admin/dashboard")
+	@GetMapping("/web/admin/dashboard")
 	public ResponseEntity<String> dashboard(HttpServletRequest request){
 		
 		StorageOverviewDTO overview = storageAnalyticsService.getGlobalStorageOverview();
