@@ -3,6 +3,7 @@ package com.dyno.service.impl;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -21,11 +22,11 @@ public class RecoveryPhraseServiceImpl implements RecoveryPhraseService {
 
     private final SecureRandom secureRandom = new SecureRandom();
 
-    private final List<String> words;
+    private final List<String> words = loadWords();
 
-    public RecoveryPhraseServiceImpl() throws IOException {
+    private static List<String> loadWords() {
 
-        try (var stream = getClass().getResourceAsStream("/bip39-english.txt")) {
+        try (var stream = RecoveryPhraseServiceImpl.class.getResourceAsStream("/bip39-english.txt")) {
 
             if (stream == null) {
                 throw new IllegalStateException("Wordlist not found");
@@ -33,8 +34,10 @@ public class RecoveryPhraseServiceImpl implements RecoveryPhraseService {
 
             try (var reader = new BufferedReader(new InputStreamReader(stream))) {
 
-                words = reader.lines().toList();
+                return reader.lines().toList();
             }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load BIP19 wordlist", e);
         }
     }
 

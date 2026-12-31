@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.dyno.dto.admin.StorageOverviewDTO;
-import com.dyno.dto.admin.UserInfoDTO;
 import com.dyno.entity.FileStatus;
 import com.dyno.repository.FileRepository;
 import com.dyno.repository.UserRepository;
@@ -46,10 +45,10 @@ public class StorageAnalyticsServiceImpl implements AdminServices {
 
         return new StorageOverviewDTO(totalStorageUsedGb, totalFiles, totalUsers, averageStoragePerUserGb);
     }
-    @Override
-    public UserInfoDTO getAllUsers() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+    // @Override
+    // public UserInfoDTO getAllUsers() {
+    // // TODO Auto-generated method stub
+    // return null;
+    // }
 
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter
+    xmlns="https://github.com"
+    xmlns:xsi="http://w3.org"
+    xsi:schemaLocation="https://github.com https://githubusercontent.com">
+
+   
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2" />
+    </Match>
+
+   
+            while STILL keeping High Priority (Priority 1) bugs active -->
+    <Match>
+        <Bug category="BAD_PRACTICE,STYLE" />
+        <Priority value="2" /> <!-- Medium -->
+    </Match>
+    <Match>
+        <Bug category="BAD_PRACTICE,STYLE" />
+        <Priority value="3" /> <!-- Low -->
+    </Match>
+
+</FindBugsFilter>

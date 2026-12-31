@@ -55,12 +55,11 @@ public class DeadDropUploadService {
 
     public DeadDropUploadResponse upload(DeadDropUploadRequest request) throws IOException, GeneralSecurityException {
 
-        String publicBaseUrl = request.baseUrl();
-        publicBaseUrl = FileServiceHelper.removeTrailingSlashes(publicBaseUrl) + "/dead-drops";
-
         if (request == null || request.file() == null) {
             throw new IllegalArgumentException("Upload request and file are required");
         }
+        String publicBaseUrl = request.baseUrl();
+        publicBaseUrl = FileServiceHelper.removeTrailingSlashes(publicBaseUrl) + "/dead-drops";
 
         MultipartFile file = request.file();
 

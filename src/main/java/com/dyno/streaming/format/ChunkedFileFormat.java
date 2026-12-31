@@ -15,7 +15,7 @@ public final class ChunkedFileFormat {
     private ChunkedFileFormat() {
     }
 
-    public static final byte[] MAGIC = "DYNCHNK3".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] MAGIC = "DYNCHNK3".getBytes(StandardCharsets.US_ASCII);
 
     public static final int VERSION = 3;
 

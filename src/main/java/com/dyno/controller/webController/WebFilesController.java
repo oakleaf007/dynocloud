@@ -252,7 +252,7 @@ public class WebFilesController {
 
         String html = loadPreviewTemplate();
 
-        if ("application/pdf".equals(contentType)) {
+        if ("application/pdf".equals(contentType) || "text/plain".equals(contentType)) {
             return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(streamUrl)).build();
         }
 

@@ -13,8 +13,6 @@ public class StorageCheck {
     private UserService userService;
     private StorageQuotaService quotaService;
 
-    static long availableBytes;
-
     @Value("${dynocloud.max-file-size}")
     static long MAX_FILE_SIZE;
 
