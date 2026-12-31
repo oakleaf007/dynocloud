@@ -17,12 +17,12 @@ import com.dyno.service.StorageCheck;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
-public class WebPageController {
+public class WebDashboardController {
 
     private final FileService fileService;
     private final StorageCheck storageCheck;
 
-    public WebPageController(FileService fileService, StorageCheck storageCheck) {
+    public WebDashboardController(FileService fileService, StorageCheck storageCheck) {
 
         this.fileService = fileService;
         this.storageCheck = storageCheck;
@@ -80,7 +80,7 @@ public class WebPageController {
                                <main>
                                    <h1>Dashboard</h1>
                                    <p>Welcome, %s.</p>
-                                   <p>Storage available: %.2f / %.2f    </p>
+                                   <p>Storage available: %.2f / %.2f GB  </p>
 
                                    <div class="section">
                                        <h2>My Files</h2>

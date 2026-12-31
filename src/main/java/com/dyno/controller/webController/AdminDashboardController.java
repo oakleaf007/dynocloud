@@ -58,8 +58,7 @@ public class AdminDashboardController {
                 </div>
                 </main>
                            </body>
-                           </html>
-                           """.formatted(CSS, csrfToken, overview.totalStorageUsed(), overview.totalFiles(),
+                           </html>""".formatted(CSS, csrfToken, overview.totalStorageUsed(), overview.totalFiles(),
                 overview.totalUsers(), overview.averageStoragePerUser());
         return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").contentType(MediaType.TEXT_HTML)
                 .body(html);
@@ -122,8 +121,8 @@ public class AdminDashboardController {
         System.out.println(token);
 
         return """
-                <input type="hidden" name="%s" value="%s">
-                """.formatted(escape(token.getParameterName()), escape(token.getToken()));
+                <input type="hidden" name="%s" value="%s">""".formatted(escape(token.getParameterName()),
+                escape(token.getToken()));
     }
 
     private String escape(String value) {

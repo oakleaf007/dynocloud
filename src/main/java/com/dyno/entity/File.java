@@ -58,9 +58,6 @@ public class File {
     @Column(name = "file_iv", nullable = false)
     private byte[] fileIv;
 
-    @Column(name = "dek_iv", nullable = false)
-    private byte[] dekIv;
-
     @Column(name = "encryption_version", nullable = false)
     private Integer encryptionVersion = 2;
 
@@ -76,19 +73,11 @@ public class File {
     }
 
     public byte[] getFileIv() {
-        return fileIv;
+        return fileIv == null ? null : fileIv.clone();
     }
 
     public void setFileIv(byte[] fileIv) {
-        this.fileIv = fileIv;
-    }
-
-    public byte[] getDekIv() {
-        return dekIv;
-    }
-
-    public void setDekIv(byte[] dekIv) {
-        this.dekIv = dekIv;
+        this.fileIv = fileIv == null ? null : fileIv.clone();
     }
 
     public Integer getEncryptionVersion() {

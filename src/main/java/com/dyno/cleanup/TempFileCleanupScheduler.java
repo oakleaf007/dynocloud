@@ -38,7 +38,12 @@ public class TempFileCleanupScheduler {
 
             for (Path file : files.toList()) {
 
-                String filename = file.getFileName().toString();
+                Path fileNamePath = file.getFileName();
+                if (fileNamePath == null) {
+                    continue;
+                }
+
+                String filename = fileNamePath.toString();
 
                 if (!filename.startsWith(FILE_PREFIX) || !filename.endsWith(FILE_SUFFIX)) {
                     continue;

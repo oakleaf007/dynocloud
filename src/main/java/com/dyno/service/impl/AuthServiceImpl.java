@@ -70,7 +70,7 @@ public class AuthServiceImpl implements AuthService {
         String recoveryPhrase = recoveryPhraseService.generatePhrase();
 
         String normalizedPhrase = recoveryPhraseService.normalize(recoveryPhrase);
-        String recoveryHash = passwordEncoder.encode(recoveryPhraseService.toSha256Base64(recoveryPhrase));
+        String recoveryHash = passwordEncoder.encode(recoveryPhraseService.toSha256Base64(normalizedPhrase));
         user.setRecoveryPhraseHash(recoveryHash);
 
         user.setEmailVerified(false);

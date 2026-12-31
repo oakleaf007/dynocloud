@@ -163,11 +163,11 @@ public class DeadDropEntity {
     }
 
     public byte[] getFileIv() {
-        return fileIv;
+        return fileIv == null ? null : fileIv.clone();
     }
 
     public void setFileIv(byte[] fileIv) {
-        this.fileIv = fileIv;
+        this.fileIv = fileIv == null ? null : fileIv.clone();
     }
 
     public Long getOriginalFileSize() {

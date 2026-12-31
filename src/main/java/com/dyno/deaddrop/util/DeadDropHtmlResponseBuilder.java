@@ -9,8 +9,8 @@ public class DeadDropHtmlResponseBuilder {
 
     public String buildResultPage(DeadDropUploadResponse response) {
 
-        String downloadUrl = escapeHtml(response.downloadUrl());
-        String deletionSecret = escapeHtml(response.deletionSecret());
+        String downloadUrl = escapeHtml(response.getDownloadUrl());
+        String deletionSecret = escapeHtml(response.getDeletionSecret());
 
         return """
                       <!DOCTYPE html>
@@ -69,7 +69,7 @@ public class DeadDropHtmlResponseBuilder {
                       </body>
                       </html>
                       """
-                .formatted(downloadUrl, deletionSecret, response.expiresAt());
+                .formatted(downloadUrl, deletionSecret, response.getExpiresAt());
     }
 
     private String escapeHtml(String value) {
