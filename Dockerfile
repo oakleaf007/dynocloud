@@ -6,7 +6,7 @@ RUN apt-get update \
 	&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-RUN useradd --system -uid 10001 --create-home appuser
+RUN useradd --system --uid 10001 --create-home appuser
 
 
 COPY build/libs/DynoCloud.jar /app/app.jar
@@ -15,7 +15,7 @@ ENV SPRING_PROFILES_ACTIVE=prod
 
 RUN chown appuser:appuser /app/app.jar
 
-USER appuser
+USER 10001
 
 EXPOSE 8080
 
