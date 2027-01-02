@@ -15,6 +15,8 @@ ENV SPRING_PROFILES_ACTIVE=prod
 
 RUN chown appuser:appuser /app/app.jar
 
+USER appuser
+
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
