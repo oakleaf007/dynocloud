@@ -1,12 +1,22 @@
 
 FROM eclipse-temurin:25-jre
 
-WORKDIR /app
+RUN apt-get update \
+	&& apt-get upgrade -y \
+	&& rm -rf /var/lib/apt/lists/*
 
-COPY build/libs/app.jar app.jar
+WORKDIR /app
+RUN useradd --system --uid 10001 --create-home appuser
+
+
+COPY build/libs/DynoCloud.jar /app/app.jar
 
 ENV SPRING_PROFILES_ACTIVE=prod
 
+RUN chown appuser:appuser /app/app.jar
+
+USER 10001
+
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70.0", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

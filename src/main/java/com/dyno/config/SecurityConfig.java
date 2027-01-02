@@ -34,7 +34,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
 
@@ -54,8 +54,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http,
-            JwtAuthenticationConverter jwtAuthenticationConverter, RateLimitService rateLimitService,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter,
+            RateLimitService rateLimitService,
             @Qualifier("corsConfigSource") CorsConfigurationSource corsConfigurationSource) throws Exception {
         http.securityMatcher("/api/**").cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf.disable())
@@ -76,14 +76,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityContextRepository securityContexxtRepository() {
+    SecurityContextRepository securityContexxtRepository() {
         return new HttpSessionSecurityContextRepository();
     }
 
     @Bean
     @Order(2)
-    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http,
-            SecurityContextRepository securityContextRepository, RateLimitService rateLimitService,
+    SecurityFilterChain webSecurityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository,
+            RateLimitService rateLimitService,
             @Qualifier("corsConfigSource") CorsConfigurationSource corsConfigurationSource
 
     ) throws Exception {
@@ -92,8 +92,12 @@ public class SecurityConfig {
 
                 "/web/login", "/web/signup", "/web/register", "/web/admin", "/admin/index.html", "/web/admin/dashboard",
                 "/dashboard", "/reset-password.html", "/files", "/web/files/**", "/web/logout", "/web/admin/logout")
-                .cors(cors -> cors.configurationSource(corsConfigurationSource)).csrf(csrf -> {
-                }).addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
+                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'self'; " + "script-src 'self'; " + "style-src 'self'  'unsafe-inline'; "
+                                + "img-src 'self' data: blob:; " + "font-src 'self'; " + "object-src 'none'; "
+                                + "frame-ancestors 'none'; " + "base-uri 'self'; " + "form-action 'self'")))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                .addFilterBefore(new RateLimitFilter(rateLimitService), UsernamePasswordAuthenticationFilter.class)
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(auth -> auth

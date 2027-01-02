@@ -28,6 +28,13 @@ It provides secure user authentication, file management, object storage integrat
 - Rate limiter added.
 - Seek-able player.
 
+## CI/CD & Code Quality check
+- Automated Continuous Integration using **Jenkins**, triggered by **GitHub Webhooks**.
+- Integrated **Checkstyle**, **SpotBugs**, and **Spotless** for static analysis, bug detection, and code formatting.
+- Configured **JaCoCo** for automated test coverage reporting.
+- Integrated **Trivy** for vulnerability scanning.
+- Application security testing using **OWASP ZAP**.
+
 ## Note
 
 - Separate controllers (webController folder) to handle SSR frontend request and HTML rendering.
@@ -43,7 +50,32 @@ It provides secure user authentication, file management, object storage integrat
 
 - PostgreSQL or any SQL database.
 
-### How to run
+### How to run from the cloned repo (Don't forget to fix .env)
+
+##### Clone the repo
+```bash
+git clone https://github.com/oakleaf007/dynocloud
+cd dynocloud
+```
+
+##### On Windows
+
+```cmd
+gradlew.bat bootRun
+```
+
+##### On Linux/Android(Termux)
+```bash
+./gradlew bootRun
+```
+
+##### url
+
+```text
+http://localhost:8080
+```
+
+## How to run jar file
  After setting the env file and external services you can simply run it by using this command inside your terminal.
 
 - Export env variable in terminal shell:
